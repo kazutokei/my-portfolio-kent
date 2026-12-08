@@ -20,8 +20,8 @@ import {
 
 const SOCIAL_LINKS = [
   { name: 'GitHub', url: 'https://github.com/kazutokei', icon: Github },
-  { name: 'WhatsApp', url: 'https://wa.me/639953734805', icon: MessageCircle },
-  { name: 'Facebook', url: 'https://www.facebook.com/kent.john03', icon: Facebook },
+  { name: 'WhatsApp', url: 'https://wa.me/qr/J64AU4ZTQBA2N1', icon: MessageCircle },
+  { name: 'Facebook', url: 'https://www.facebook.com/kent.johnn.79', icon: Facebook },
   { name: 'Instagram', url: 'https://www.instagram.com/e.knnt/', icon: Instagram },
   { name: 'ORCID iD', url: 'https://orcid.org/0009-0007-8788-664X', icon: Award },
 ];

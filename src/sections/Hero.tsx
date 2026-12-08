@@ -12,8 +12,8 @@ const STATS = [
 
 const SOCIALS = [
   { name: 'GitHub', href: 'https://github.com/kazutokei', icon: Github },
-  { name: 'WhatsApp', href: 'https://wa.me/639953734805', icon: MessageCircle },
-  { name: 'Facebook', href: 'https://www.facebook.com/kent.john03', icon: Facebook },
+  { name: 'WhatsApp', href: 'https://wa.me/qr/J64AU4ZTQBA2N1', icon: MessageCircle },
+  { name: 'Facebook', href: 'https://www.facebook.com/kent.johnn.79', icon: Facebook },
   { name: 'Instagram', href: 'https://www.instagram.com/e.knnt/', icon: Instagram },
   { name: 'ORCID', href: 'https://orcid.org/0009-0007-8788-664X', icon: Award },
 ];
