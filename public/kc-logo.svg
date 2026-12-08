@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Deep Emerald studio tile -->
+  <rect width="64" height="64" rx="15" fill="#047857" />
+
+  <!-- Sculptural K stem with top-left architectural chamfer -->
+  <path
+    d="M15 20L20 15H24V49H15V20Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Interlocking K arms + C curve (reads as K, < code chevron, and open C) -->
+  <path
+    d="M25.5 32L39.5 15H50.5L37.5 30.2C36.6 31.2 36.6 32.8 37.5 33.8L50.5 49H39.5L25.5 32Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Soft emerald-mint focal node nestled inside the open C / chevron pocket -->
+  <circle cx="46.5" cy="32" r="4.5" fill="#A7F3D0" />
+</svg>

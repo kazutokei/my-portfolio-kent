@@ -1,295 +1,260 @@
-import React, { useState } from 'react';
-import { Mail, Send, Github, Facebook, Instagram, Linkedin, ExternalLink, MapPin, Award } from 'lucide-react';
-import emailjs from '@emailjs/browser';
-import RotatingText from '../components/bits/RotatingText';
-import BorderGlow from '../components/bits/BorderGlow';
-import Swal from 'sweetalert2';
+import React, { useState, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import {
+  Mail,
+  Copy,
+  Check,
+  ArrowUp,
+  ArrowUpRight,
+  Github,
+  Facebook,
+  Instagram,
+  Award,
+  MessageCircle,
+} from 'lucide-react';
+import {
+  CornerFrame,
+  Reveal,
+  SectionHeader,
+} from '../components/EditorialPrimitives';
 
-const Contact = () => {
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    message: ''
+const SOCIAL_LINKS = [
+  { name: 'GitHub', url: 'https://github.com/kazutokei', icon: Github },
+  { name: 'WhatsApp', url: 'https://wa.me/639953734805', icon: MessageCircle },
+  { name: 'Facebook', url: 'https://www.facebook.com/kent.john03', icon: Facebook },
+  { name: 'Instagram', url: 'https://www.instagram.com/e.knnt/', icon: Instagram },
+  { name: 'ORCID iD', url: 'https://orcid.org/0009-0007-8788-664X', icon: Award },
+];
+
+interface ContactProps {
+  onNavigate?: (href: string) => void;
+}
+
+const Contact: React.FC<ContactProps> = ({ onNavigate }) => {
+  const [copied, setCopied] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ['start 92%', 'end 96%'],
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Custom configuration for SweetAlert2 to match your portfolio theme
-  const swalConfig = {
-    background: '#18181b', // Zinc-900
-    color: '#ffffff',
-    confirmButtonColor: '#06b6d4', // Cyan-500
-    borderRadius: '24px',
-    customClass: {
-      popup: 'border border-zinc-800 shadow-2xl rounded-[24px]',
-      title: 'text-white font-bold',
-      htmlContainer: 'text-zinc-400'
+  const boxScale = useTransform(scrollYProgress, [0.15, 0.85], [0, 1]);
+  const boxOpacity = useTransform(scrollYProgress, [0.12, 0.25], [0, 1]);
+  const cursorLeft = useTransform(scrollYProgress, [0.15, 0.85], ['0%', '100%']);
+  const cursorTop = useTransform(scrollYProgress, [0.15, 0.85], ['0%', '100%']);
+  const cursorOpacity = useTransform(scrollYProgress, [0.08, 0.22], [0, 1]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('chavo.kentjohn@gmail.com');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback if clipboard API is unavailable
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormState({
-      ...formState,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    const serviceId = 'service_ba41ykf'; 
-    const templateId = 'template_36ubf89'; 
-    const publicKey = 'inzhqvfwSM7IZb-Ct'; 
-
-    const templateParams = {
-      name: formState.name,
-      email: formState.email,
-      message: formState.message,
-    };
-
-    emailjs.send(serviceId, templateId, templateParams, publicKey)
-      .then(() => {
-        setIsSubmitting(false);
-        setFormState({ name: '', email: '', message: '' });
-        
-        // SUCCESS ALERT
-        Swal.fire({
-          ...swalConfig,
-          title: 'Message Sent!',
-          text: "Thanks for reaching out, Kent will get back to you soon.",
-          icon: 'success',
-          timer: 3500,
-          showConfirmButton: false,
-          timerProgressBar: true,
-        });
-      })
-      .catch((err) => {
-        console.error('FAILED...', err);
-        setIsSubmitting(false);
-        
-        // ERROR ALERT
-        Swal.fire({
-          ...swalConfig,
-          title: 'Error!',
-          text: "Failed to send message. Please check your connection or try again.",
-          icon: 'error',
-          confirmButtonText: 'Try Again'
-        });
-      });
-  };
-
-  const inputClasses = "w-full bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 text-white placeholder:text-zinc-600 outline-none transition-all duration-300 hover:border-cyan-500/50 hover:shadow-[0_0_15px_rgba(6,182,212,0.1)] focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 focus:shadow-[0_0_20px_rgba(6,182,212,0.15)]";
-
-  const socialLinks = [
-    {
-      name: 'GitHub',
-      icon: Github,
-      url: 'https://github.com/kazutokei',
-      color: 'hover:text-white hover:border-white hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]',
-      iconColor: 'group-hover:text-white'
-    },
-    {
-      name: 'Facebook',
-      icon: Facebook,
-      url: 'https://www.facebook.com/kent.john03',
-      color: 'hover:text-blue-500 hover:border-blue-500/50 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)]',
-      iconColor: 'group-hover:text-blue-500'
-    },
-    {
-      name: 'Instagram',
-      icon: Instagram,
-      url: 'https://www.instagram.com/e.knnt/',
-      color: 'hover:text-pink-500 hover:border-pink-500/50 hover:shadow-[0_0_20px_rgba(236,72,153,0.15)]',
-      iconColor: 'group-hover:text-pink-500'
-    },
-    {
-      name: 'ORCID iD',
-      icon: Award, 
-      url: 'https://orcid.org/0009-0007-8788-664X',
-      color: 'hover:text-emerald-500 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)]',
-      iconColor: 'group-hover:text-emerald-500'
+  const handleBackToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate('#home');
     }
-  ];
+  };
 
   return (
-    <section id="contact" className="relative bg-transparent px-6 py-16 md:py-24 flex flex-col justify-center overflow-x-hidden">
-      <div className="max-w-6xl mx-auto w-full">
-        
-        <div className="mb-16 text-center animate-in fade-in slide-in-from-bottom-8 duration-700">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4">Get In Touch</h2>
-          <div className="w-16 h-1.5 bg-cyan-500 rounded-full mx-auto shadow-[0_0_15px_rgba(6,182,212,0.5)]" />
-        </div>
+    <footer
+      id="contact"
+      className="relative pt-20 md:pt-28 pb-0 px-6 border-t border-[rgba(17,17,17,0.08)] overflow-hidden"
+    >
+      <div className="max-w-6xl mx-auto">
+        <Reveal>
+          <SectionHeader index="05" subtitle="Start a conversation" title="Contact" />
+        </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
-          
-          <div className="lg:col-span-5 flex flex-col justify-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-150 px-2 sm:px-0">
-            <div className="text-4xl md:text-5xl font-black text-white leading-[1.3] mb-8 flex flex-col items-start gap-1">
-              <span>Let's build</span>
-              <span>something</span>
-              <div className="mt-1">
-                <RotatingText
-                  texts={['meaningful.', 'impactful.', 'fun.', 'innovative.', 'scalable.']}
-                  mainClassName="px-4 md:px-5 bg-cyan-400 text-black overflow-hidden py-1.5 md:py-2 justify-center rounded-2xl shadow-[0_0_20px_rgba(6,182,212,0.4)] tracking-tight"
-                  staggerFrom={"last"}
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "-120%" }}
-                  staggerDuration={0.025}
-                  splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1 md:pb-1"
-                  transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                  rotationInterval={2500}
-                />
-              </div>
-            </div>
-            
-            <p className="text-zinc-400 text-lg mb-10 leading-relaxed max-w-md">
-              Whether you have a project in mind, a question about my work, or just want to say hi, my inbox is always open.
-            </p>
+        {/* Asymmetric studio inquiry panel */}
+        <div ref={cardRef} className="relative mb-16 md:mb-20">
+          <CornerFrame className="bg-white border border-[rgba(17,17,17,0.08)] shadow-[0_12px_32px_rgba(0,0,0,0.03)]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[rgba(17,17,17,0.08)]">
+              {/* Left 7 cols — Headline with scroll-scrubbed cursor selection + Gmail CTA */}
+              <div className="lg:col-span-7 p-7 sm:p-10 md:p-12 flex flex-col justify-between gap-8">
+                <div className="space-y-5">
+                  <h2 className="text-3xl sm:text-4xl md:text-[46px] font-medium text-[#111111] tracking-[-0.03em] leading-[1.15]">
+                    Got an idea worth{' '}
+                    <span className="relative inline-block px-2.5 py-0.5 mx-0.5 text-[#047857]">
+                      {/* Scroll-scrubbed selection frame dragged by cursor */}
+                      <motion.span
+                        aria-hidden="true"
+                        style={{
+                          scaleX: boxScale,
+                          scaleY: boxScale,
+                          opacity: boxOpacity,
+                        }}
+                        className="pointer-events-none absolute inset-0 origin-top-left border-[1.5px] border-[#047857] bg-[#ECFDF5]/70"
+                      >
+                        <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border-[1.5px] border-[#047857]" />
+                        <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border-[1.5px] border-[#047857]" />
+                        <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border-[1.5px] border-[#047857]" />
+                        <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border-[1.5px] border-[#047857]" />
+                      </motion.span>
 
-            <div className="space-y-6 mb-10 w-full max-w-full">
-              <div className="flex items-center gap-4 sm:gap-5 p-4 sm:p-5 bg-zinc-900 border border-zinc-800 rounded-2xl transition-all duration-300 hover:border-cyan-500/30 hover:shadow-[0_0_15px_rgba(6,182,212,0.05)] w-full overflow-hidden">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-cyan-500/10 flex items-center justify-center flex-shrink-0 text-cyan-400 border border-cyan-500/20">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] sm:text-xs text-zinc-500 font-bold uppercase tracking-wider mb-1">Email Me At</p>
-                  <a href="mailto:chavo.kentjohn@gmail.com" className="text-white font-medium hover:text-cyan-400 transition-colors text-sm sm:text-lg break-all sm:break-normal">
-                    chavo.kentjohn@gmail.com
-                  </a>
-                </div>
-              </div>
+                      <span className="relative z-10">building</span>
 
-              <div className="flex items-center gap-4 sm:gap-5 p-4 sm:p-5 bg-zinc-900 border border-zinc-800 rounded-2xl transition-all duration-300 hover:border-cyan-500/30 hover:shadow-[0_0_15px_rgba(6,182,212,0.05)] w-full">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-cyan-500/10 flex items-center justify-center flex-shrink-0 text-cyan-400 border border-cyan-500/20">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-[10px] sm:text-xs text-zinc-500 font-bold uppercase tracking-wider mb-1">Location</p>
-                  <p className="text-white font-medium text-sm sm:text-lg">
-                    Cagayan de Oro City, Philippines
+                      {/* Scroll-scrubbed pointer cursor with mini name tag */}
+                      <motion.span
+                        aria-hidden="true"
+                        style={{
+                          left: cursorLeft,
+                          top: cursorTop,
+                          opacity: cursorOpacity,
+                        }}
+                        className="pointer-events-none absolute z-20 -translate-x-1 -translate-y-1 flex items-start"
+                      >
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.18)] shrink-0"
+                        >
+                          <path
+                            d="M4.5 3.5L19.5 11.2L12.6 13.4L10.2 20.5L4.5 3.5Z"
+                            fill="#047857"
+                            stroke="#FFFFFF"
+                            strokeWidth="1.75"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="mt-3 -ml-1 px-1.5 py-0.5 rounded-[4px] bg-[#047857] text-white font-mono text-[10px] leading-none tracking-normal">
+                          Kent
+                        </span>
+                      </motion.span>
+                    </span>{' '}
+                    together?
+                  </h2>
+
+                  <p className="text-[15px] text-[#525252] leading-relaxed max-w-lg">
+                    From full-stack web and mobile apps to visual branding and creative direction—send an email directly to discuss scope, timeline, or collaboration.
                   </p>
                 </div>
-              </div>
-            </div>
 
-            <div className="space-y-4 max-w-full">
-              <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-2">Connect with me</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {socialLinks.map((social) => (
-                  <a 
-                    key={social.name}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group flex items-center gap-3 p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 transition-all duration-300 ${social.color}`}
+                {/* Direct Gmail button + Copy */}
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <a
+                    href="mailto:chavo.kentjohn@gmail.com"
+                    className="group inline-flex items-center gap-2.5 h-11 px-5 rounded-[8px] bg-[#047857] text-white text-[14px] sm:text-[15px] font-medium hover:bg-[#065F46] active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
                   >
-                    <social.icon className={`w-5 h-5 text-zinc-400 transition-colors ${social.iconColor}`} />
-                    <span className="font-medium text-zinc-300 group-hover:text-white transition-colors">{social.name}</span>
-                    <ExternalLink className="w-3.5 h-3.5 ml-auto text-zinc-600 group-hover:text-current opacity-0 group-hover:opacity-100 transition-all transform -translate-x-2 group-hover:translate-x-0" />
+                    <Mail className="w-4 h-4 stroke-[1.75]" />
+                    <span>chavo.kentjohn@gmail.com</span>
+                    <ArrowUpRight className="w-4 h-4 stroke-[1.75] opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
-                ))}
 
-                <div className="flex items-center gap-3 p-4 rounded-xl bg-zinc-950/50 border border-zinc-900 text-zinc-600 cursor-not-allowed select-none">
-                  <Linkedin className="w-5 h-5 opacity-50" />
-                  <span className="font-medium opacity-50">LinkedIn</span>
-                  <span className="ml-auto text-[9px] uppercase tracking-widest font-extrabold bg-zinc-900 text-zinc-500 px-2 py-1 rounded flex items-center gap-1 border border-zinc-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-700 animate-pulse"></span>
-                    Soon
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* INTEGRATED BORDER GLOW CONTAINER */}
-          <div className="lg:col-span-7 lg:pl-10 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300 mt-10 lg:mt-0">
-            <BorderGlow
-              edgeSensitivity={30}
-              glowColor="188 95 45" // Matched to Cyan theme
-              backgroundColor="#18181b" // Match zinc-900
-              borderRadius={32}
-              glowRadius={40}
-              glowIntensity={1}
-              coneSpread={25}
-              animated={false}
-              colors={['#06b6d4', '#a855f7', '#3b82f6']} // Cyan, Purple, Blue from your theme
-              className="w-full shadow-2xl group/form"
-            >
-              <div className="relative p-6 sm:p-8 md:p-10 rounded-[32px] overflow-hidden w-full h-full">
-                
-                {/* Ambient background blur blobs inside the form area */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-[100px] pointer-events-none group-hover/form:bg-cyan-500/10 transition-colors duration-500" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/5 rounded-full blur-[100px] pointer-events-none group-hover/form:bg-purple-500/10 transition-colors duration-500" />
-
-                <form onSubmit={handleSubmit} className="relative z-10 flex flex-col gap-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="flex flex-col gap-2">
-                      <label htmlFor="name" className="text-sm font-semibold text-zinc-400 ml-1">Your Name</label>
-                      <input 
-                        type="text" 
-                        id="name"
-                        name="name"
-                        value={formState.name}
-                        onChange={handleChange}
-                        required
-                        placeholder="John Doe"
-                        className={inputClasses}
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <label htmlFor="email" className="text-sm font-semibold text-zinc-400 ml-1">Email Address</label>
-                      <input 
-                        type="email" 
-                        id="email"
-                        name="email"
-                        value={formState.email}
-                        onChange={handleChange}
-                        required
-                        placeholder="john@example.com"
-                        className={inputClasses}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="message" className="text-sm font-semibold text-zinc-400 ml-1">Your Message</label>
-                    <textarea 
-                      id="message"
-                      name="message"
-                      value={formState.message}
-                      onChange={handleChange}
-                      required
-                      placeholder="How can I help you?"
-                      rows={5}
-                      className={`${inputClasses} resize-none`}
-                    />
-                  </div>
-
-                  <button 
-                    type="submit" 
-                    disabled={isSubmitting}
-                    className="relative w-full overflow-hidden rounded-xl font-bold text-lg transition-all duration-300 flex items-center justify-center gap-2 h-14 bg-white text-black hover:bg-cyan-50 hover:scale-[1.02] shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_25px_rgba(6,182,212,0.3)] disabled:opacity-70 disabled:hover:scale-100"
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex items-center gap-1.5 h-11 px-4 rounded-[8px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.1)] text-[14px] font-medium text-[#525252] hover:text-[#047857] hover:border-[#047857]/40 active:scale-[0.98] transition-[color,border-color,transform] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
                   >
-                    {isSubmitting ? (
+                    {copied ? (
                       <>
-                        <div className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-                        Sending...
+                        <Check className="w-4 h-4 stroke-[1.75] text-[#047857]" />
+                        <span className="text-[#047857]">Copied</span>
                       </>
                     ) : (
                       <>
-                        Send Message
-                        <Send className="w-4 h-4 ml-1" />
+                        <Copy className="w-4 h-4 stroke-[1.5]" />
+                        <span>Copy</span>
                       </>
                     )}
                   </button>
-                </form>
+                </div>
               </div>
-            </BorderGlow>
-          </div>
+
+              {/* Right 5 cols — Studio directory metadata + social channels */}
+              <div className="lg:col-span-5 p-7 sm:p-10 bg-[#FAFAFA]/60 flex flex-col justify-between gap-7">
+                <div className="divide-y divide-[rgba(17,17,17,0.08)]">
+                  <div className="pb-4">
+                    <p className="font-mono text-[11px] text-[#737373] mb-1.5">
+                      Availability
+                    </p>
+                    <p className="inline-flex items-center gap-2 text-[14px] font-medium text-[#111111]">
+                      <span className="w-2 h-2 rounded-full bg-[#047857]" aria-hidden="true" />
+                      <span>Open for freelance, projects & roles</span>
+                    </p>
+                  </div>
+
+                  <div className="py-4">
+                    <p className="font-mono text-[11px] text-[#737373] mb-1.5">
+                      Based in
+                    </p>
+                    <p className="text-[14px] font-medium text-[#111111]">
+                      Cagayan de Oro, Philippines{' '}
+                      <span className="font-mono text-xs text-[#737373] font-normal">
+                        (GMT+8)
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="pt-4">
+                    <p className="font-mono text-[11px] text-[#737373] mb-3">
+                      Direct channels
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {SOCIAL_LINKS.map((social) => {
+                        const Icon = social.icon;
+                        return (
+                          <a
+                            key={social.name}
+                            href={social.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-[8px] bg-white border border-[rgba(17,17,17,0.08)] text-[13.5px] font-medium text-[#111111] hover:border-[#047857]/40 hover:text-[#047857] transition-colors duration-150"
+                          >
+                            <span className="inline-flex items-center gap-2 min-w-0">
+                              <Icon className="w-4 h-4 stroke-[1.5] text-[#525252] group-hover:text-[#047857] shrink-0 transition-colors" />
+                              <span className="truncate">{social.name}</span>
+                            </span>
+                            <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.5] text-[#737373] group-hover:text-[#047857] shrink-0 transition-colors" />
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CornerFrame>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="py-6 border-t border-[rgba(17,17,17,0.08)] flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#737373]">
+          <p>© {new Date().getFullYear()} Kent John Chavo</p>
+          <a
+            href="#home"
+            onClick={handleBackToTop}
+            className="inline-flex items-center gap-1.5 font-medium text-[#525252] hover:text-[#047857] transition-colors"
+          >
+            <span>Back to top</span>
+            <ArrowUp className="w-3.5 h-3.5 stroke-[1.5]" />
+          </a>
         </div>
       </div>
-    </section>
+
+      {/* Oversized Deep Emerald brand lockup */}
+      <div
+        aria-hidden="true"
+        className="max-w-6xl mx-auto pt-4 select-none pointer-events-none overflow-hidden"
+      >
+        <div className="flex items-center justify-center gap-[0.2em] text-[clamp(2rem,8.4vw,7.5rem)] font-medium leading-[0.88] tracking-[-0.04em] text-[#047857] whitespace-nowrap translate-y-[8%]">
+          <img
+            src={`${import.meta.env.BASE_URL}kc-logo.svg`}
+            alt=""
+            className="w-[0.92em] h-[0.92em] rounded-[0.2em] shrink-0"
+          />
+          <span>Kent John Chavo</span>
+        </div>
+      </div>
+    </footer>
   );
 };
 
