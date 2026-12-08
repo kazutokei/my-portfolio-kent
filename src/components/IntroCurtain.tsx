@@ -8,6 +8,7 @@ const IntroCurtain: React.FC = () => {
     if (typeof window === 'undefined') return false;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+  const [phase, setPhase] = useState<'logo' | 'stage'>('logo');
   const [progress, setProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
   const touchStartY = useRef<number | null>(null);
@@ -16,14 +17,27 @@ const IntroCurtain: React.FC = () => {
     setVisible(false);
   }, []);
 
-  // Lock body scroll and run the 0 -> 100 counter smoothly over ~1.65s
+  // Act 1: Craft the logo live in Figma (~2.35s), then dissolve into Act 2 (main stage)
   useEffect(() => {
     if (!visible) return;
-
     document.body.style.overflow = 'hidden';
 
+    const phaseTimer = window.setTimeout(() => {
+      setPhase('stage');
+    }, 3300);
+
+    return () => {
+      window.clearTimeout(phaseTimer);
+      document.body.style.overflow = '';
+    };
+  }, [visible]);
+
+  // Act 2: Run the 0 -> 100 counter smoothly over ~2.4s once the main stage begins
+  useEffect(() => {
+    if (!visible || phase !== 'stage') return;
+
     const startTime = performance.now();
-    const countDuration = 1650;
+    const countDuration = 2400;
     let rafId = 0;
 
     const tick = (now: number) => {
@@ -41,9 +55,8 @@ const IntroCurtain: React.FC = () => {
 
     return () => {
       cancelAnimationFrame(rafId);
-      document.body.style.overflow = '';
     };
-  }, [visible]);
+  }, [visible, phase]);
 
   // Dismiss smoothly once the user starts scrolling (or presses Down/Space/Enter)
   useEffect(() => {
@@ -105,7 +118,7 @@ const IntroCurtain: React.FC = () => {
           initial={{ y: 0 }}
           exit={{
             y: '-100%',
-            transition: { duration: 0.85, ease: EASE_EDITORIAL },
+            transition: { duration: 1.05, ease: EASE_EDITORIAL },
           }}
           onClick={() => {
             if (isReady) dismiss();
@@ -114,11 +127,11 @@ const IntroCurtain: React.FC = () => {
             isReady ? 'cursor-pointer' : ''
           }`}
         >
-          {/* Top metadata bar */}
+          {/* Top metadata bar — fades in on Act 2 */}
           <motion.div
             initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+            animate={phase === 'stage' ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.85, ease: EASE_EDITORIAL }}
             className="flex items-center justify-between font-mono text-[11px] sm:text-xs text-[#737373]"
           >
             <span className="inline-flex items-center gap-2.5">
@@ -133,78 +146,228 @@ const IntroCurtain: React.FC = () => {
             <span>Cagayan de Oro, PH</span>
           </motion.div>
 
-          {/* Center viewfinder stage */}
-          <div className="flex-1 flex items-center justify-center">
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
-              className="relative px-8 py-8 sm:px-14 sm:py-12"
-            >
-              {/* Four Deep Emerald viewfinder corner brackets */}
-              <motion.span
-                initial={{ x: -14, y: -14, opacity: 0 }}
-                animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
-                className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#047857]"
-              />
-              <motion.span
-                initial={{ x: 14, y: -14, opacity: 0 }}
-                animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
-                className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#047857]"
-              />
-              <motion.span
-                initial={{ x: -14, y: 14, opacity: 0 }}
-                animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
-                className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#047857]"
-              />
-              <motion.span
-                initial={{ x: 14, y: 14, opacity: 0 }}
-                animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
-                className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#047857]"
-              />
-
-              <div className="flex flex-col items-center text-center">
-                {/* Masked display name */}
-                <div className="overflow-hidden">
-                  <motion.h1
-                    initial={{ y: '105%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ duration: 0.85, delay: 0.2, ease: EASE_EDITORIAL }}
-                    className="text-3xl sm:text-5xl md:text-6xl font-medium text-[#111111] tracking-[-0.03em] leading-[1.08]"
-                  >
-                    Kent John Chavo
-                  </motion.h1>
-                </div>
-
-                {/* Drawn Deep Emerald rule */}
+          {/* Center stage — Act 1 Logo Dissolve -> Act 2 Figma Selection Box */}
+          <div className="flex-1 flex items-center justify-center relative">
+            <AnimatePresence mode="wait">
+              {phase === 'logo' ? (
                 <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.85, delay: 0.5, ease: EASE_EDITORIAL }}
-                  className="w-24 h-[1.5px] bg-[#047857] my-4 origin-left"
-                />
-
-                {/* Masked italic serif subtitle */}
-                <div className="overflow-hidden">
-                  <motion.p
-                    initial={{ y: '110%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ duration: 0.8, delay: 0.65, ease: EASE_EDITORIAL }}
-                    className="font-serif italic text-xl sm:text-2xl text-[#047857]"
+                  key="logo-prelude"
+                  initial={{ opacity: 1 }}
+                  exit={{
+                    opacity: 0,
+                    scale: 1.36,
+                    filter: 'blur(14px)',
+                    transition: { duration: 0.6, ease: EASE_EDITORIAL },
+                  }}
+                  className="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center"
+                >
+                  {/* Figma bounding frame around the logo being crafted */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scaleX: 0, scaleY: 0, opacity: 0 }}
+                    animate={{ scaleX: 1, scaleY: 1, opacity: 1 }}
+                    transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
+                    className="pointer-events-none absolute -inset-3 origin-top-left border border-[#047857]/60"
                   >
-                    Developer × Creative
-                  </motion.p>
-                </div>
-              </div>
-            </motion.div>
+                    <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border border-[#047857]" />
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border border-[#047857]" />
+                    <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border border-[#047857]" />
+                    <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border border-[#047857]" />
+                    {/* Live Figma dimension pill */}
+                    <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-[4px] bg-[#047857] text-white font-mono text-[10px] leading-none whitespace-nowrap">
+                      64 × 64
+                    </span>
+                  </motion.span>
+
+                  {/* Live vector-crafted KC logo */}
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    className="w-full h-full overflow-visible drop-shadow-[0_18px_48px_rgba(4,120,87,0.2)]"
+                    aria-label="Kent John Chavo logo"
+                  >
+                    {/* Beat 1: Emerald tile dragged open from top-left */}
+                    <motion.rect
+                      width="64"
+                      height="64"
+                      rx="15"
+                      fill="#047857"
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
+                      style={{ transformOrigin: '0px 0px' }}
+                    />
+
+                    {/* Beat 2: Chamfered K pillar vector trace + fill */}
+                    <motion.path
+                      d="M15 20L20 15H24V49H15V20Z"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                      initial={{ pathLength: 0, fill: 'rgba(255,255,255,0)' }}
+                      animate={{ pathLength: 1, fill: 'rgba(255,255,255,1)' }}
+                      transition={{
+                        pathLength: { duration: 0.65, delay: 0.8, ease: EASE_EDITORIAL },
+                        fill: { duration: 0.35, delay: 1.3, ease: EASE_EDITORIAL },
+                      }}
+                    />
+
+                    {/* Beat 3: Interlocking K / < / C chevron vector trace + fill */}
+                    <motion.path
+                      d="M25.5 32L39.5 15H50.5L37.5 30.2C36.6 31.2 36.6 32.8 37.5 33.8L50.5 49H39.5L25.5 32Z"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                      initial={{ pathLength: 0, fill: 'rgba(255,255,255,0)' }}
+                      animate={{ pathLength: 1, fill: 'rgba(255,255,255,1)' }}
+                      transition={{
+                        pathLength: { duration: 0.75, delay: 1.45, ease: EASE_EDITORIAL },
+                        fill: { duration: 0.35, delay: 2.0, ease: EASE_EDITORIAL },
+                      }}
+                    />
+
+                    {/* Beat 4: Mint focal dot placed inside the open C pocket */}
+                    <motion.circle
+                      cx="46.5"
+                      cy="32"
+                      r="4.5"
+                      fill="#A7F3D0"
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.45, delay: 2.25, ease: EASE_EDITORIAL }}
+                      style={{ transformOrigin: '46.5px 32px' }}
+                    />
+                  </svg>
+
+                  {/* Animated Figma cursor crafting each piece in sequence */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ left: '-8%', top: '-8%', opacity: 0 }}
+                    animate={{
+                      left: ['-8%', '106%', '30%', '66%', '74%', '108%'],
+                      top: ['-8%', '106%', '52%', '44%', '52%', '108%'],
+                      opacity: [0, 1, 1, 1, 1, 1],
+                    }}
+                    transition={{
+                      duration: 2.75,
+                      times: [0, 0.28, 0.48, 0.7, 0.84, 1],
+                      ease: EASE_EDITORIAL,
+                    }}
+                    className="pointer-events-none absolute z-20 -translate-x-1 -translate-y-1 flex items-start"
+                  >
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)] shrink-0"
+                    >
+                      <path
+                        d="M4.5 3.5L19.5 11.2L12.6 13.4L10.2 20.5L4.5 3.5Z"
+                        fill="#111111"
+                        stroke="#FFFFFF"
+                        strokeWidth="1.75"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span className="mt-3.5 -ml-1 px-2 py-0.5 rounded-[5px] bg-[#111111] text-white font-mono text-[11px] leading-none shadow-xs">
+                      Kent
+                    </span>
+                  </motion.span>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="main-stage"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                  className="relative px-8 py-8 sm:px-14 sm:py-12"
+                >
+                  {/* Animated Figma selection bounding box dragged by cursor */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scaleX: 0, scaleY: 0, opacity: 0 }}
+                    animate={{ scaleX: 1, scaleY: 1, opacity: 1 }}
+                    transition={{ duration: 1.45, delay: 0.15, ease: EASE_EDITORIAL }}
+                    className="pointer-events-none absolute inset-0 origin-top-left border-[1.5px] border-[#047857] bg-[#ECFDF5]/50"
+                  >
+                    <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-white border-[1.5px] border-[#047857]" />
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white border-[1.5px] border-[#047857]" />
+                    <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 bg-white border-[1.5px] border-[#047857]" />
+                    <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-white border-[1.5px] border-[#047857]" />
+                  </motion.span>
+
+                  {/* Animated pointer cursor + Kent collaborator tag */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ left: '0%', top: '0%', opacity: 0 }}
+                    animate={{ left: '100%', top: '100%', opacity: 1 }}
+                    transition={{ duration: 1.45, delay: 0.15, ease: EASE_EDITORIAL }}
+                    className="pointer-events-none absolute z-20 -translate-x-1 -translate-y-1 flex items-start"
+                  >
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.18)] shrink-0"
+                    >
+                      <path
+                        d="M4.5 3.5L19.5 11.2L12.6 13.4L10.2 20.5L4.5 3.5Z"
+                        fill="#047857"
+                        stroke="#FFFFFF"
+                        strokeWidth="1.75"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span className="mt-3.5 -ml-1 px-2 py-0.5 rounded-[5px] bg-[#047857] text-white font-mono text-[11px] leading-none shadow-xs">
+                      Kent
+                    </span>
+                  </motion.span>
+
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    {/* Masked display name */}
+                    <div className="overflow-hidden">
+                      <motion.h1
+                        initial={{ y: '105%' }}
+                        animate={{ y: '0%' }}
+                        transition={{ duration: 1.15, delay: 0.35, ease: EASE_EDITORIAL }}
+                        className="text-3xl sm:text-5xl md:text-6xl font-medium text-[#111111] tracking-[-0.03em] leading-[1.08]"
+                      >
+                        Kent John Chavo
+                      </motion.h1>
+                    </div>
+
+                    {/* Drawn Deep Emerald rule */}
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 1.1, delay: 0.8, ease: EASE_EDITORIAL }}
+                      className="w-24 h-[1.5px] bg-[#047857] my-4 origin-left"
+                    />
+
+                    {/* Masked italic serif subtitle */}
+                    <div className="overflow-hidden">
+                      <motion.p
+                        initial={{ y: '110%' }}
+                        animate={{ y: '0%' }}
+                        transition={{ duration: 1.05, delay: 1.05, ease: EASE_EDITORIAL }}
+                        className="font-serif italic text-xl sm:text-2xl text-[#047857]"
+                      >
+                        Developer × Creative
+                      </motion.p>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          {/* Bottom progress bar, scroll prompt & tabular counter */}
-          <div className="space-y-3">
+          {/* Bottom progress bar, scroll prompt & tabular counter — fades in on Act 2 */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={phase === 'stage' ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+            className="space-y-3"
+          >
             <div className="flex items-end justify-between font-mono text-xs">
               <div className="min-h-[28px] flex items-center">
                 <AnimatePresence mode="wait">
@@ -247,11 +410,11 @@ const IntroCurtain: React.FC = () => {
               <motion.div
                 className="h-full bg-[#047857] origin-left"
                 initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1.65, ease: EASE_EDITORIAL }}
+                animate={phase === 'stage' ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 2.4, ease: EASE_EDITORIAL }}
               />
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

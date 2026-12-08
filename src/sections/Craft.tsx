@@ -146,19 +146,14 @@ const Craft: React.FC = () => {
   const leftFloatY = useTransform(scrollYProgress, [0, 1], [16, -16]);
   const rightFloatY = useTransform(scrollYProgress, [0, 1], [-16, 16]);
 
-  // Handwriting / ink-draw animation values for My Process
+  // Handwriting eyebrow + continuous scroll-drawn weaving ribbon
   const eyebrowClip = useTransform(
     processScroll,
-    [0, 0.28],
+    [0, 0.24],
     ['inset(0 100% 0 0)', 'inset(0 0% 0 0)']
   );
-  const arc1Length = useTransform(processScroll, [0.16, 0.52], [0, 1]);
-  const dot1StartScale = useTransform(processScroll, [0.12, 0.2], [0, 1]);
-  const dot1EndScale = useTransform(processScroll, [0.48, 0.56], [0, 1]);
-
-  const arc2Length = useTransform(processScroll, [0.54, 0.92], [0, 1]);
-  const dot2StartScale = useTransform(processScroll, [0.5, 0.58], [0, 1]);
-  const dot2EndScale = useTransform(processScroll, [0.88, 0.96], [0, 1]);
+  const ribbonLength = useTransform(processScroll, [0.06, 0.94], [0, 1]);
+  const ribbonOpacity = useTransform(processScroll, [0.02, 0.12], [0, 1]);
 
   return (
     <section
@@ -253,7 +248,7 @@ const Craft: React.FC = () => {
         </div>
 
         {/* ── PART 2: MY PROCESS — HERE'S HOW I WORK ── */}
-        <div ref={processRef} className="relative pb-6">
+        <div ref={processRef} className="relative pb-10">
           <div className="text-center mb-14 md:mb-16">
             <motion.p
               style={{ clipPath: eyebrowClip }}
@@ -268,67 +263,46 @@ const Craft: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Subtle emerald ambient wash behind the process cards */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 w-[80%] max-w-4xl h-56 rounded-full bg-[#047857]/[0.05] blur-3xl"
-          />
-
           <div className="relative max-w-5xl mx-auto">
-            {/* Scroll-drawn handwriting emerald connector arcs (desktop) */}
-            <svg
+            {/* CONTINUOUS FULL-BLEED RIBBON (z-0 — threads smoothly behind the tilted cards & extends past screen edges) */}
+            <motion.svg
               aria-hidden="true"
-              viewBox="0 0 1000 320"
+              viewBox="0 0 1600 340"
+              preserveAspectRatio="none"
               fill="none"
-              className="hidden lg:block pointer-events-none absolute inset-0 w-full h-full z-20 overflow-visible"
+              style={{ opacity: ribbonOpacity }}
+              className="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-screen h-[360px] z-0 overflow-visible"
             >
-              {/* Arc 1: Card 01 top-right → Card 02 top edge */}
+              {/* Soft ribbon shadow */}
               <motion.path
-                d="M 304 52 C 330 -18, 410 -18, 442 26"
+                d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
                 stroke="#047857"
-                strokeWidth="2"
+                strokeOpacity="0.12"
+                strokeWidth="22"
                 strokeLinecap="round"
-                style={{ pathLength: arc1Length }}
+                transform="translate(0, 7)"
+                style={{ pathLength: ribbonLength }}
               />
-              <motion.circle
-                cx="304"
-                cy="52"
-                r="4.5"
-                fill="#047857"
-                style={{ scale: dot1StartScale, transformOrigin: '304px 52px' }}
-              />
-              <motion.circle
-                cx="442"
-                cy="26"
-                r="4.5"
-                fill="#047857"
-                style={{ scale: dot1EndScale, transformOrigin: '442px 26px' }}
-              />
-
-              {/* Arc 2: Card 02 bottom-right → Card 03 bottom edge */}
+              {/* Main Deep Emerald ribbon */}
               <motion.path
-                d="M 632 292 C 668 352, 760 352, 816 286"
+                d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
                 stroke="#047857"
-                strokeWidth="2"
+                strokeWidth="16"
                 strokeLinecap="round"
-                style={{ pathLength: arc2Length }}
+                style={{ pathLength: ribbonLength }}
               />
-              <motion.circle
-                cx="632"
-                cy="292"
-                r="4.5"
-                fill="#047857"
-                style={{ scale: dot2StartScale, transformOrigin: '632px 292px' }}
+              {/* Subtle silk highlight thread */}
+              <motion.path
+                d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
+                stroke="#A7F3D0"
+                strokeOpacity="0.5"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+                style={{ pathLength: ribbonLength }}
               />
-              <motion.circle
-                cx="816"
-                cy="286"
-                r="4.5"
-                fill="#047857"
-                style={{ scale: dot2EndScale, transformOrigin: '816px 286px' }}
-              />
-            </svg>
+            </motion.svg>
 
+            {/* PROCESS CARDS (z-10 — cast natural depth over the ribbon with zero hard clip cuts) */}
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-6 items-start">
               {PROCESS_STEPS.map((step, idx) => (
                 <motion.article
@@ -338,7 +312,7 @@ const Craft: React.FC = () => {
                   whileHover={{ rotate: 0, y: -4 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.08, ease: EASE_EDITORIAL }}
-                  className={`bg-white/95 border border-[rgba(17,17,17,0.08)] rounded-[20px] p-7 sm:p-8 min-h-[255px] sm:min-h-[275px] flex flex-col justify-between shadow-[0_12px_32px_rgba(0,0,0,0.05)] transition-shadow duration-200 hover:shadow-[0_16px_40px_rgba(4,120,87,0.08)] ${step.staggerClass}`}
+                  className={`bg-white border border-[rgba(17,17,17,0.08)] rounded-[20px] p-7 sm:p-8 min-h-[255px] sm:min-h-[275px] flex flex-col justify-between shadow-[0_14px_36px_rgba(0,0,0,0.08)] transition-shadow duration-200 hover:shadow-[0_18px_44px_rgba(4,120,87,0.12)] ${step.staggerClass}`}
                 >
                   <span className="font-mono text-3xl sm:text-4xl font-medium text-[#111111] tabular-nums tracking-[-0.03em]">
                     {step.number}

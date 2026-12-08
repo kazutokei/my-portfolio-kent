@@ -292,27 +292,6 @@ export const codeAndVideoProjects: Project[] = [
     liveStatus: 'Web App', 
   },
   {
-    id: 7,
-    type: 'code',
-    category: 'Embedded Robotics · Hardware',
-    title: 'Autonomous Vacuum Cleaner Robot',
-    description: 'A senior high school research project featuring an autonomous cleaning robot built with Arduino. Engineered with custom circuitry, dual-sensor obstacle detection, and a high-RPM suction system.',
-    imageUrl: '/vacuum_thumbnail.webp', 
-    tags: ['Arduino', 'C++', 'Robotics', 'Hardware', 'Circuit Design'],
-    metrics: [
-      { value: '100K', label: 'RPM brushless suction' },
-      { value: '02', label: 'Ultrasonic + IR sensors' },
-      { value: 'C++', label: 'Autonomous navigation' },
-    ],
-    features: [
-      'Dual-sensor obstacle detection using Ultrasonic (HC-SR04) and IR sensors',
-      'High-powered suction system utilizing a 100,000 RPM 3-phase brushless motor',
-      'Differential steering and brush control via L298N motor drivers',
-      'Custom power distribution with LM2596 buck converters and Li-Po batteries'
-    ],
-    liveStatus: 'Research Prototype', 
-  },
-  {
     id: 8,
     type: 'video',
     title: 'Procedures for Disciplinary Actions in Cheating',

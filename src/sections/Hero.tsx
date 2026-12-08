@@ -5,7 +5,7 @@ import { CornerFrame, EASE_EDITORIAL } from '../components/EditorialPrimitives';
 
 const STATS = [
   { value: '2+', label: 'Years experience' },
-  { value: '7+', label: 'Software projects' },
+  { value: '6+', label: 'Software projects' },
   { value: '80+', label: 'Design works' },
   { value: '2+', label: 'Client systems' },
 ];

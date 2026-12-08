@@ -15,6 +15,22 @@ function App() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    const clearHash = () => {
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + window.location.search
+        );
+      }
+    };
+
+    clearHash();
+    window.addEventListener('hashchange', clearHash);
+    return () => window.removeEventListener('hashchange', clearHash);
+  }, []);
+
+  useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
