@@ -223,26 +223,34 @@ const IntroCurtain: React.FC = () => {
                     {/* Beat 2: Chamfered K pillar vector trace + fill */}
                     <motion.path
                       d="M15 20L20 15H24V49H15V20Z"
+                      fill="#FFFFFF"
                       stroke="#FFFFFF"
-                      strokeWidth="1.5"
-                      initial={{ pathLength: 0, fill: 'rgba(255,255,255,0)' }}
-                      animate={{ pathLength: 1, fill: 'rgba(255,255,255,1)' }}
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0, fillOpacity: 0, strokeOpacity: 1 }}
+                      animate={{ pathLength: 1, fillOpacity: 1, strokeOpacity: 0 }}
                       transition={{
                         pathLength: { duration: 0.65, delay: 0.8, ease: EASE_EDITORIAL },
-                        fill: { duration: 0.35, delay: 1.3, ease: EASE_EDITORIAL },
+                        fillOpacity: { duration: 0.35, delay: 1.3, ease: EASE_EDITORIAL },
+                        strokeOpacity: { duration: 0.2, delay: 1.6, ease: EASE_EDITORIAL },
                       }}
                     />
 
                     {/* Beat 3: Interlocking K / < / C chevron vector trace + fill */}
                     <motion.path
                       d="M25.5 32L39.5 15H50.5L37.5 30.2C36.6 31.2 36.6 32.8 37.5 33.8L50.5 49H39.5L25.5 32Z"
+                      fill="#FFFFFF"
                       stroke="#FFFFFF"
-                      strokeWidth="1.5"
-                      initial={{ pathLength: 0, fill: 'rgba(255,255,255,0)' }}
-                      animate={{ pathLength: 1, fill: 'rgba(255,255,255,1)' }}
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0, fillOpacity: 0, strokeOpacity: 1 }}
+                      animate={{ pathLength: 1, fillOpacity: 1, strokeOpacity: 0 }}
                       transition={{
                         pathLength: { duration: 0.75, delay: 1.45, ease: EASE_EDITORIAL },
-                        fill: { duration: 0.35, delay: 2.0, ease: EASE_EDITORIAL },
+                        fillOpacity: { duration: 0.35, delay: 2.0, ease: EASE_EDITORIAL },
+                        strokeOpacity: { duration: 0.2, delay: 2.3, ease: EASE_EDITORIAL },
                       }}
                     />
 
