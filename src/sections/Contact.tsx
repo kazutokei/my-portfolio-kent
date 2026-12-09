@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Mail,
@@ -17,6 +17,11 @@ import {
   Reveal,
   SectionHeader,
 } from '../components/EditorialPrimitives';
+import CircularGallery from '../components/bits/CircularGallery';
+import { milestonesData } from '../data/portfolioData';
+
+const resolveUrl = (url: string) =>
+  url.startsWith('/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
 
 const SOCIAL_LINKS = [
   { name: 'GitHub', url: 'https://github.com/kazutokei', icon: Github },
@@ -33,6 +38,20 @@ interface ContactProps {
 const Contact: React.FC<ContactProps> = ({ onNavigate }) => {
   const [copied, setCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const saveData = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return Boolean(conn?.saveData);
+  }, []);
+
+  const galleryItems = useMemo(
+    () =>
+      milestonesData.map((item) => ({
+        ...item,
+        image: resolveUrl(item.image),
+      })),
+    []
+  );
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -224,6 +243,48 @@ const Contact: React.FC<ContactProps> = ({ onNavigate }) => {
               </div>
             </div>
           </CornerFrame>
+        </div>
+
+        {/* Milestones & Selected Moments — Circular Gallery */}
+        <div id="moments" className="relative pt-8 pb-16 md:pt-12 md:pb-20">
+          <Reveal>
+            <SectionHeader
+              index="06"
+              subtitle="Moments & milestones"
+              title="Journey & selected moments"
+              rightSlot={
+                <span className="font-mono text-[11px] text-[#737373]">
+                  Drag to explore · Click any card to expand
+                </span>
+              }
+            />
+          </Reveal>
+
+          <div
+            onContextMenu={(e) => e.preventDefault()}
+            className="relative -mx-6 sm:mx-0"
+          >
+            <div className="relative h-[470px] sm:h-[540px] md:h-[600px] w-full">
+              <CircularGallery
+                items={galleryItems}
+                bend={2.0}
+                textColor="#111111"
+                borderRadius={0.06}
+                font='500 20px "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif'
+                scrollSpeed={2}
+                scrollEase={0.06}
+                itemSize={0.94}
+                itemAspect={1.18}
+                gap={0.24}
+                wave={0.85}
+                fadeEdges={0.18}
+                shadow={0.35}
+                showTitles={true}
+                autoScroll={saveData ? 0 : 0.35}
+                openOnClick={true}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Bottom bar */}

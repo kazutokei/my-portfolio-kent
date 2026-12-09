@@ -61,28 +61,28 @@ const TechStack: React.FC = () => {
       className="relative py-20 md:py-28 px-6 border-t border-[rgba(17,17,17,0.08)]"
     >
       <div className="max-w-6xl mx-auto">
-        <Reveal>
-          <SectionHeader
-            index="04"
-            subtitle="Capabilities"
-            title="Tech stack & tools"
-            rightSlot={
-              <span className="hidden lg:inline-flex items-center gap-2 font-mono text-xs text-[#737373]">
-                <span>Scroll to explore</span>
-                <span className="text-[#047857] tabular-nums">
-                  {String(activeIndex + 1).padStart(2, '0')} / {String(techStackData.length).padStart(2, '0')}
-                </span>
-              </span>
-            }
-          />
-        </Reveal>
-
         {/* Scroll-driven sticky track on desktop; compact interactive layout on mobile */}
         <div
           ref={trackRef}
           className="relative lg:h-[260vh]"
         >
-          <div className="lg:sticky lg:top-28">
+          <div className="lg:sticky lg:top-20">
+            <Reveal>
+              <SectionHeader
+                index="04"
+                subtitle="Capabilities"
+                title="Tech stack & tools"
+                rightSlot={
+                  <span className="hidden lg:inline-flex items-center gap-2 font-mono text-xs text-[#737373]">
+                    <span>Scroll to explore</span>
+                    <span className="text-[#047857] tabular-nums">
+                      {String(activeIndex + 1).padStart(2, '0')} / {String(techStackData.length).padStart(2, '0')}
+                    </span>
+                  </span>
+                }
+              />
+            </Reveal>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
               {/* Left sidebar — Category list */}
               <div className="lg:col-span-4 space-y-3">
@@ -176,12 +176,16 @@ const TechStack: React.FC = () => {
                               key={item.name}
                               className="flex items-center gap-3 p-3.5 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] hover:border-[#047857]/40 transition-colors duration-150"
                             >
-                              <div className="w-8 h-8 rounded-[6px] bg-white border border-[rgba(17,17,17,0.06)] flex items-center justify-center shrink-0 p-1.5">
+                              <div
+                                onContextMenu={(e) => e.preventDefault()}
+                                className="w-8 h-8 rounded-[6px] bg-white border border-[rgba(17,17,17,0.06)] flex items-center justify-center shrink-0 p-1.5 select-none"
+                              >
                                 {iconUrl ? (
                                   <img
                                     src={resolveUrl(iconUrl)}
                                     alt={item.name}
-                                    className="w-full h-full object-contain"
+                                    draggable={false}
+                                    className="pointer-events-none w-full h-full object-contain"
                                     loading="lazy"
                                   />
                                 ) : LucideIcon ? (

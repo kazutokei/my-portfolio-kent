@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'framer-motion';
+import { registerLenis } from './lib/scrollLock';
 import IntroCurtain from './components/IntroCurtain';
 import Navbar from './components/NavBar';
 import Hero from './sections/Hero';
@@ -15,6 +16,11 @@ function App() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
     const clearHash = () => {
       if (window.location.hash) {
         window.history.replaceState(
@@ -42,6 +48,7 @@ function App() {
       smoothWheel: true,
     });
     lenisRef.current = lenis;
+    registerLenis(lenis);
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -52,6 +59,7 @@ function App() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      registerLenis(null);
       lenis.destroy();
       lenisRef.current = null;
     };

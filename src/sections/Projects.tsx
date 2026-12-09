@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
-import { Play, X, Check, Plus, ArrowUpRight, ArrowDown, ChevronUp } from 'lucide-react';
+import { Play, X, Check, ArrowUpRight, ArrowDown } from 'lucide-react';
 import { projectsData } from '../data/portfolioData';
 import type { Project } from '../data/portfolioData';
 import {
@@ -9,6 +9,9 @@ import {
   Reveal,
   SectionHeader,
 } from '../components/EditorialPrimitives';
+import DriftWall from '../components/bits/DriftWall';
+import type { DriftWallItem } from '../components/bits/DriftWall';
+import { lockPageScroll } from '../lib/scrollLock';
 
 const resolveUrl = (url?: string) => {
   if (!url) return '';
@@ -56,7 +59,8 @@ const SoftwareChapter: React.FC<SoftwareChapterProps> = ({ project, index }) => 
   const indexLabel = String(index + 1).padStart(2, '0');
   const isReversed = index % 2 === 1;
 
-  const isWideSvg = project.imageUrl.toLowerCase().endsWith('.svg');
+  const isWideBanner =
+    Boolean(project.wideBanner) || project.imageUrl.toLowerCase().endsWith('.svg');
 
   return (
     <article
@@ -72,14 +76,14 @@ const SoftwareChapter: React.FC<SoftwareChapterProps> = ({ project, index }) => 
           <CornerFrame className="bg-white border border-[rgba(17,17,17,0.08)] p-3 sm:p-4 shadow-[0_12px_32px_rgba(0,0,0,0.04)]">
             <div
               className={`w-full overflow-hidden rounded-[8px] ${
-                isWideSvg ? 'aspect-[25/10] bg-white' : 'aspect-[16/10] bg-[#F4F4F5]'
+                isWideBanner ? 'aspect-[25/10] bg-white' : 'aspect-[16/10] bg-[#F4F4F5]'
               }`}
             >
               <OptimizedImage
                 src={project.imageUrl}
                 alt={project.title}
                 loading={index === 0 ? 'eager' : 'lazy'}
-                className={`w-full h-full ${isWideSvg ? 'object-contain' : 'object-cover'}`}
+                className={`w-full h-full ${isWideBanner ? 'object-contain' : 'object-cover'}`}
               />
             </div>
           </CornerFrame>
@@ -163,8 +167,30 @@ const SoftwareChapter: React.FC<SoftwareChapterProps> = ({ project, index }) => 
 
 type WorkTab = 'software' | 'graphics' | 'video';
 
-const GRAPHICS_INITIAL_COUNT = 8;
-const GRAPHICS_PAGE_SIZE = 12;
+type DriftPreset = {
+  columns: number;
+  tileSize: number;
+  gap: number;
+  radius: number;
+  tilt: number;
+  turn: number;
+  depth: number;
+  speed: number;
+  fade: number;
+};
+
+const getDriftPreset = (width: number): DriftPreset => {
+  if (width < 480) {
+    return { columns: 3, tileSize: 124, gap: 10, radius: 11, tilt: 10, turn: -8, depth: 64, speed: 24, fade: 0.28 };
+  }
+  if (width < 768) {
+    return { columns: 4, tileSize: 156, gap: 12, radius: 12, tilt: 12, turn: -10, depth: 76, speed: 28, fade: 0.36 };
+  }
+  if (width < 1024) {
+    return { columns: 5, tileSize: 174, gap: 14, radius: 13, tilt: 13, turn: -11, depth: 86, speed: 30, fade: 0.44 };
+  }
+  return { columns: 6, tileSize: 192, gap: 16, radius: 14, tilt: 14, turn: -12, depth: 96, speed: 32, fade: 0.5 };
+};
 
 interface ProjectsProps {
   onNavigate?: (href: string) => void;
@@ -174,9 +200,20 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
   const [activeTab, setActiveTab] = useState<WorkTab>('software');
   const [selectedGraphic, setSelectedGraphic] = useState<Project | null>(null);
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
-  const [visibleGraphicsCount, setVisibleGraphicsCount] = useState(GRAPHICS_INITIAL_COUNT);
   const [isWorkInView, setIsWorkInView] = useState(false);
+  const [driftPreset, setDriftPreset] = useState<DriftPreset>(() =>
+    getDriftPreset(typeof window !== 'undefined' ? window.innerWidth : 1280)
+  );
   const workSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onResize = () => {
+      const next = getDriftPreset(window.innerWidth);
+      setDriftPreset((prev) => (prev.columns === next.columns ? prev : next));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const el = workSectionRef.current;
@@ -208,6 +245,21 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
     () => projectsData.filter((p) => p.type === 'graphic'),
     []
   );
+  const driftWallItems = useMemo<DriftWallItem[]>(
+    () =>
+      graphicProjects.map((item) => ({
+        id: item.id,
+        image: resolveUrl(item.thumbnailUrl || item.imageUrl),
+        title: item.title,
+        category: item.category || 'Brand & Publicity',
+      })),
+    [graphicProjects]
+  );
+  const graphicById = useMemo(() => {
+    const map = new Map<string | number, Project>();
+    graphicProjects.forEach((p) => map.set(p.id, p));
+    return map;
+  }, [graphicProjects]);
   const videoProjects = useMemo(
     () => projectsData.filter((p) => p.type === 'video'),
     []
@@ -215,26 +267,26 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
 
   useEffect(() => {
     const isModalOpen = Boolean(selectedGraphic || activeVideo);
-    document.body.style.overflow = isModalOpen ? 'hidden' : '';
+    if (!isModalOpen) return;
 
+    const unlockScroll = lockPageScroll();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedGraphic(null);
         setActiveVideo(null);
       }
     };
-    if (isModalOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      document.body.style.overflow = '';
+      unlockScroll();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [selectedGraphic, activeVideo]);
 
   const tabs: { id: WorkTab; label: string; count: string }[] = [
     { id: 'software', label: 'Software', count: String(codeProjects.length).padStart(2, '0') },
-    { id: 'graphics', label: 'Graphic design', count: String(graphicProjects.length).padStart(2, '0') },
+    { id: 'graphics', label: 'Graphic design', count: '100+' },
     { id: 'video', label: 'Video', count: String(videoProjects.length).padStart(2, '0') },
   ];
 
@@ -306,67 +358,47 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <p className="text-[15px] text-[#525252] max-w-2xl">
-                  Selected publicity materials, event primers, and organizational branding produced for USTP CDO student organizations and campus campaigns.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {graphicProjects.slice(0, visibleGraphicsCount).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedGraphic(item)}
-                      className="group bg-white border border-[rgba(17,17,17,0.08)] rounded-[14px] p-2.5 text-left transition-colors duration-150 hover:border-[#047857]/40 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
-                    >
-                      <div className="aspect-square w-full overflow-hidden rounded-[8px] bg-[#F4F4F5]">
-                        <OptimizedImage
-                          src={item.imageUrl}
-                          alt={item.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="mt-3 px-1 space-y-0.5">
-                        <p className="font-mono text-[10.5px] text-[#047857] truncate">
-                          {item.category || 'Brand & Publicity'}
-                        </p>
-                        <p className="text-[13px] font-medium text-[#111111] group-hover:text-[#047857] transition-colors truncate">
-                          {item.title}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <p className="text-[15px] text-[#525252] max-w-2xl">
+                    Selected publicity materials, event primers, and organizational branding produced for USTP CDO student organizations and campus campaigns.
+                  </p>
+                  <p className="font-mono text-[11px] text-[#737373] shrink-0">
+                    <span className="sm:hidden">{graphicProjects.length} archived works · Tap any work to inspect</span>
+                    <span className="hidden sm:inline">{graphicProjects.length} archived works · Hover to lift · Click to inspect</span>
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  {visibleGraphicsCount < graphicProjects.length && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVisibleGraphicsCount((prev) =>
-                          Math.min(prev + GRAPHICS_PAGE_SIZE, graphicProjects.length)
-                        )
-                      }
-                      className="inline-flex items-center gap-2 h-10 px-5 rounded-[8px] bg-white border border-[rgba(17,17,17,0.12)] text-[14px] font-medium text-[#111111] hover:bg-[#F4F4F5] transition-colors duration-150 cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4 stroke-[1.5] text-[#047857]" />
-                      Load more ({graphicProjects.length - visibleGraphicsCount} remaining)
-                    </button>
-                  )}
-
-                  {visibleGraphicsCount > GRAPHICS_INITIAL_COUNT && (
-                    <button
-                      type="button"
-                      onClick={() => setVisibleGraphicsCount(GRAPHICS_INITIAL_COUNT)}
-                      className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[8px] bg-[#F4F4F5] text-[13px] font-medium text-[#525252] hover:text-[#111111] transition-colors duration-150 cursor-pointer"
-                    >
-                      <ChevronUp className="w-4 h-4 stroke-[1.5]" />
-                      Show fewer
-                    </button>
-                  )}
-                </div>
+                <CornerFrame className="bg-[#FAFAFA] bg-architectural-grid border border-[rgba(17,17,17,0.08)] shadow-[0_12px_36px_rgba(0,0,0,0.04)]">
+                  <div className="relative h-[430px] sm:h-[540px] lg:h-[640px] w-full overflow-hidden">
+                    <DriftWall
+                      items={driftWallItems}
+                      columns={driftPreset.columns}
+                      tileWidth={driftPreset.tileSize}
+                      tileHeight={driftPreset.tileSize}
+                      gap={driftPreset.gap}
+                      radius={driftPreset.radius}
+                      tilt={driftPreset.tilt}
+                      turn={driftPreset.turn}
+                      perspective={1200}
+                      depth={driftPreset.depth}
+                      speed={driftPreset.speed}
+                      variance={0.38}
+                      parallax={0.5}
+                      lift={54}
+                      fade={driftPreset.fade}
+                      dim={0.88}
+                      overlayColor="#FAFAFA"
+                      onSelect={(tile) => {
+                        if (tile.id !== undefined) {
+                          const found = graphicById.get(tile.id);
+                          if (found) setSelectedGraphic(found);
+                        }
+                      }}
+                    />
+                  </div>
+                </CornerFrame>
               </motion.div>
             )}
 
@@ -467,11 +499,12 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
       <AnimatePresence>
         {selectedGraphic && (
           <motion.div
+            data-lenis-prevent=""
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
             onClick={() => setSelectedGraphic(null)}
           >
             <motion.div
@@ -480,9 +513,9 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-3xl w-full bg-white rounded-[16px] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.2)]"
+              className="relative max-w-[min(92vw,760px)] w-full max-h-[88vh] flex flex-col bg-white rounded-[16px] p-3.5 sm:p-4 shadow-[0_24px_64px_rgba(0,0,0,0.2)]"
             >
-              <div className="flex items-center justify-between gap-4 pb-3 mb-3 border-b border-[rgba(17,17,17,0.08)]">
+              <div className="shrink-0 flex items-center justify-between gap-4 pb-2.5 mb-2.5 border-b border-[rgba(17,17,17,0.08)]">
                 <div className="min-w-0">
                   <p className="font-mono text-[11px] text-[#047857]">
                     {selectedGraphic.category || 'Brand & Publicity'}
@@ -500,11 +533,15 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                   <X className="w-4 h-4 stroke-[1.5]" />
                 </button>
               </div>
-              <div className="max-h-[75vh] overflow-hidden rounded-[8px] bg-[#F4F4F5] flex items-center justify-center">
+              <div
+                onContextMenu={(e) => e.preventDefault()}
+                className="min-h-0 flex-1 overflow-hidden rounded-[8px] bg-[#F4F4F5] flex items-center justify-center select-none"
+              >
                 <img
                   src={resolveUrl(selectedGraphic.imageUrl)}
                   alt={selectedGraphic.title}
-                  className="max-h-[75vh] w-auto object-contain"
+                  draggable={false}
+                  className="pointer-events-none max-h-[70vh] max-w-full w-auto h-auto object-contain"
                 />
               </div>
             </motion.div>
@@ -516,6 +553,7 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
       <AnimatePresence>
         {activeVideo && (
           <motion.div
+            data-lenis-prevent=""
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

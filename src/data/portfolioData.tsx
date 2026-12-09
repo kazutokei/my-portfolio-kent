@@ -1,4 +1,3 @@
-import React from 'react';
 import { 
   MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, Brain, FileText, Kanban, Target, Eye, Clock, MessageCircle 
 } from 'lucide-react';
@@ -19,6 +18,8 @@ export interface Project {
   category?: string;
   description: string;
   imageUrl: string;
+  thumbnailUrl?: string;
+  wideBanner?: boolean;
   tags: string[];
   link?: string;
   features?: string[];
@@ -36,6 +37,14 @@ export interface Certificate {
   date: string;
   imageUrl: string;
   pdfUrl?: string; 
+}
+
+export interface MilestoneItem {
+  image: string;
+  text: string;
+  description: string;
+  alt?: string;
+  aspect?: number;
 }
 
 // Explicit, properly capitalized titles and categories for all 81 graphic works
@@ -97,17 +106,17 @@ const graphicMetadataMap: Record<string, { title: string; category: string }> = 
   "wow_primer": { title: "Week of Welcome — Official Primer", category: "Week of Welcome" },
   "wow_speaker": { title: "Week of Welcome — Keynote Speaker Feature", category: "Week of Welcome" },
   "wow_ustp-map": { title: "Week of Welcome — USTP Campus Map", category: "Week of Welcome" },
-  "[HAPPENING NOW] Hello World 2024": { title: "Hello World 2024 — Happening Now", category: "CS3 · Event" },
-  "cbl-cs3": { title: "CS3 — Constitution and By-Laws", category: "CS3 · Editorial" },
-  "cs3_cover-photo": { title: "CS3 — Official Facebook Cover", category: "CS3 · Branding" },
+  "[HAPPENING NOW] Hello World 2024": { title: "Hello World 2024 — Happening Now", category: "CS³ · Event" },
+  "cbl-cs3": { title: "CS³ — Constitution and By-Laws", category: "CS³ · Editorial" },
+  "cs3_cover-photo": { title: "CS³ — Official Facebook Cover", category: "CS³ · Branding" },
   "cstem-reveal": { title: "CSTEM — Official Identity Reveal", category: "Branding · Reveal" },
   "cstem-teaser": { title: "CSTEM — Campaign Teaser", category: "Branding · Teaser" },
-  "elecom-memo": { title: "ELECOM — Official Election Memorandum", category: "CS3 · ELECOM" },
+  "elecom-memo": { title: "ELECOM — Official Election Memorandum", category: "CS³ · ELECOM" },
   "last-day": { title: "Final Day Reminder Graphic", category: "Campaign · Notice" },
-  "techtalk-happeningnow": { title: "CS3 Tech Talk — Happening Now", category: "CS3 · Tech Talk" },
-  "techtalk-speaker": { title: "CS3 Tech Talk — Guest Speaker Poster", category: "CS3 · Tech Talk" },
-  "under-the-cs_primer": { title: "Under the CS — Official Event Primer", category: "CS3 · Event" },
-  "voter-turnout": { title: "Student Elections — Voter Turnout Report", category: "CS3 · ELECOM" },
+  "techtalk-happeningnow": { title: "CS³ Tech Talk — Happening Now", category: "CS³ · Tech Talk" },
+  "techtalk-speaker": { title: "CS³ Tech Talk — Guest Speaker Poster", category: "CS³ · Tech Talk" },
+  "under-the-cs_primer": { title: "Under the CS — Official Event Primer", category: "CS³ · Event" },
+  "voter-turnout": { title: "Student Elections — Voter Turnout Report", category: "CS³ · ELECOM" },
   "ugmad_main-poster": { title: "UGMAD — Main Event Poster", category: "UGMAD · Event" },
   "ugmad_teaser": { title: "UGMAD — Official Teaser", category: "UGMAD · Event" },
   "ovp-change-branding": { title: "OVP — Visual System Guidelines", category: "USG · Branding" },
@@ -174,7 +183,8 @@ export const codeAndVideoProjects: Project[] = [
     category: 'EdTech LMS · Web & Mobile Platform',
     title: 'AdaptiveHub LMS',
     description: 'A localized web and mobile Learning Management System and school software platform engineered for Philippine institutions with DepEd MATATAG & CHED curriculum alignment, AI-assisted learning tools, and offline-resilient workflows.',
-    imageUrl: '/adaptivehub_thumbnail.svg',
+    imageUrl: '/adaptivehub_thumbnail.webp',
+    wideBanner: true,
     tags: ['PHP', 'Blade', 'Laravel', 'Flutter', 'Tailwind CSS', 'PostgreSQL'],
     metrics: [
       { value: 'DepEd', label: 'MATATAG & CHED ready' },
@@ -194,7 +204,8 @@ export const codeAndVideoProjects: Project[] = [
     category: 'Digital Library System · Web & Mobile',
     title: 'Adaptive Library',
     description: 'A cloud-connected digital library and campus facility platform built as part of the AdaptiveHub EdTech suite. Streamlines high-volume book cataloging, circulation tracking, touchless kiosk check-ins, and student mobile discovery.',
-    imageUrl: '/adaptive-library_thumbnail.svg',
+    imageUrl: '/adaptive-library_thumbnail.webp',
+    wideBanner: true,
     tags: ['Flutter', 'PHP', 'Blade', 'Laravel', 'QR / Biometrics'],
     metrics: [
       { value: '500K+', label: 'Catalog record capacity' },
@@ -258,7 +269,8 @@ export const codeAndVideoProjects: Project[] = [
     category: 'Web Application · Live',
     title: 'Name Draw: Gift Exchange Platform',
     description: 'A holiday gift exchange and secret name-drawing web platform built to overcome time and distance constraints among friends, automating randomized fair pairing and anonymous wishlists.',
-    imageUrl: '/name-draw_thumbnail.svg',
+    imageUrl: '/name-draw_thumbnail.webp',
+    wideBanner: true,
     tags: ['React', 'JavaScript', 'Tailwind CSS', 'Supabase', 'Vercel'],
     metrics: [
       { value: '100%', label: 'Randomized fair pairing' },
@@ -306,7 +318,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'Dialogue as a Way of Life',
     description: 'A cinematic piece exploring the philosophy and practice of dialogue in everyday life.',
     imageUrl: '/dialogue_thumbnail.webp',
-    tags: ['Cinematography', 'Premiere Pro', 'Color Grading'],
+    tags: ['Cinematography', 'Premiere Pro'],
     youtubeId: 'ynf1EWwnFRY'
   }
 ];
@@ -411,6 +423,116 @@ export const techStackData = [
   }
 ];
 
+// Curated milestones & personal moments for the bottom Circular Gallery.
+// To update or swap any photo: drop images into `public/milestones/` and update the entries below.
+export const milestonesData: MilestoneItem[] = [
+  {
+    image: '/milestones/gdsc-2024-logiclympics.webp',
+    text: 'GDSC ’24 · Logiclympics × HackHaven',
+    description: 'Serving on stage as Project Co-Head of GDSC USTP’s Logiclympics × HackHaven 2024.',
+    alt: 'Kent speaking on stage at GDSC USTP Logiclympics x HackHaven 2024',
+    aspect: 1024 / 682,
+  },
+  {
+    image: '/milestones/cs-research-bootcamp-2024-pitch.webp',
+    text: 'CS Research Bootcamp ’24',
+    description: 'Presenting a paper as a 2024 bootcamp participant, a year before returning as a speaker.',
+    alt: 'Kent presenting during the 2024 CS Research Bootcamp',
+    aspect: 1024 / 682,
+  },
+  {
+    image: '/milestones/cs-research-bootcamp-2024-cert.webp',
+    text: 'CS Research Bootcamp ’24 · Completion',
+    description: 'Completing the 2024 CS Research Bootcamp with fellow Computer Science participants.',
+    alt: 'CS Research Bootcamp 2024 participants holding certificates of completion',
+    aspect: 1,
+  },
+  {
+    image: '/milestones/bioshed-world-ip-day-2024.webp',
+    text: 'BioShed · World IP Day ’24',
+    description: 'Showcasing BioShed in the Industrial Design Exhibit during World Intellectual Property Day 2024.',
+    alt: 'Certificate of Participation for BioShed in the Industrial Design Exhibit at World Intellectual Property Day Celebration 2024',
+    aspect: 1024 / 576,
+  },
+  {
+    image: '/milestones/cs3-24-25-start.webp',
+    text: 'CS³ ’24–’25 Oath-Taking',
+    description: 'Taking oath at the official start of our 2024–2025 CS³ administration.',
+    alt: 'CS³ 2024-2025 officers taking oath on stage',
+    aspect: 1024 / 576,
+  },
+  {
+    image: '/milestones/cs3-24-25-admin.webp',
+    text: 'CS³ ’24–’25 Officers',
+    description: 'The 2024–2025 Computer Science Student Society officers I served with during our term.',
+    alt: 'Group photo of CS³ 2024-2025 officers at USTP CDO',
+    aspect: 1024 / 682,
+  },
+  {
+    image: '/milestones/cs3-tech-talk.webp',
+    text: 'CS Tech Talk · Project Head',
+    description: 'Spearheading CS Tech Talk as Project Head during my term as CS³ VP External.',
+    alt: 'CS Tech Talk wrap-up group photo with speaker and faculty',
+    aspect: 1,
+  },
+  {
+    image: '/milestones/software-engineering-booth.webp',
+    text: 'Software Engineering Booth',
+    description: 'Presenting our Freedcamp project management tool booth for Software Engineering.',
+    alt: 'Team at the Freedcamp Software Engineering booth',
+    aspect: 768 / 1024,
+  },
+  {
+    image: '/milestones/irequest-presentation.webp',
+    text: 'iREQUEST System Presentation',
+    description: 'With our team after presenting iREQUEST, our online credential request system.',
+    alt: 'Team group photo after presenting the iREQUEST Online Credential Request System',
+    aspect: 1024 / 592,
+  },
+  {
+    image: '/milestones/locatr-presentation.webp',
+    text: 'LocatR System Presentation',
+    description: 'Presenting LocatR, our student record locator system, alongside our project team.',
+    alt: 'Team presenting the LocatR Student Record Locator System',
+    aspect: 1024 / 897,
+  },
+  {
+    image: '/milestones/perform-school-gym.webp',
+    text: 'Performing at the School Gym',
+    description: 'A personal milestone performing live at the campus gym, pursuing music beyond code and academics.',
+    alt: 'Kent performing live with a band at the university gymnasium',
+    aspect: 1024 / 576,
+  },
+  {
+    image: '/milestones/cs-research-bootcamp-2025-speaker.webp',
+    text: 'CS Research Bootcamp ’25 · Speaker',
+    description: 'Returning to the CS Research Bootcamp in 2025 as a speaker to teach fellow students.',
+    alt: 'CS Research Bootcamp 2025 concluding group photo',
+    aspect: 1,
+  },
+  {
+    image: '/milestones/usg-project-lingap.webp',
+    text: 'USG · Project Lingap',
+    description: 'Joining USG’s Project Lingap outreach program to extend care and support to communities beyond the city.',
+    alt: 'USG Project Lingap outreach group photo at an elementary school community',
+    aspect: 1024 / 682,
+  },
+  {
+    image: '/milestones/usg-25-26-kahamili.webp',
+    text: 'USG ’25–’26 · Kahamili Awards',
+    description: 'With the 2025–2026 University Student Government administration at Kahamili Awards 2026.',
+    alt: 'USG 2025-2026 administration on stage during Kahamili Awards 2026',
+    aspect: 1024 / 570,
+  },
+  {
+    image: '/milestones/internship-team.webp',
+    text: 'Internship Team & Supervisors',
+    description: 'With fellow interns and our supervisors during our internship.',
+    alt: 'Internship group photo with fellow interns and supervisors',
+    aspect: 1024 / 576,
+  },
+];
+
 // Combine everything into the final projects array
 export const projectsData: Project[] = [
   ...codeAndVideoProjects,
@@ -421,6 +543,7 @@ export const projectsData: Project[] = [
     category: formatCategory(file),
     description: 'Publicity material and brand identity design.',
     imageUrl: `/${encodeURIComponent(file)}.webp`,
+    thumbnailUrl: `/thumbs/${encodeURIComponent(file)}.webp`,
     tags: ['Graphic Design', 'Photoshop'],
     link: '#'
   }))

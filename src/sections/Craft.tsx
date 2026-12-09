@@ -11,6 +11,7 @@ import {
   Film,
 } from 'lucide-react';
 import { EASE_EDITORIAL, Reveal } from '../components/EditorialPrimitives';
+import ProcessFolder from '../components/bits/ProcessFolder';
 
 const LEFT_PILLS = [
   { label: 'Full-Stack Dev', icon: Code2, color: '#047857', rotate: -5, offsetClass: 'lg:translate-x-2' },
@@ -140,20 +141,20 @@ const Craft: React.FC = () => {
   });
   const { scrollYProgress: processScroll } = useScroll({
     target: processRef,
-    offset: ['start 82%', 'center 42%'],
+    offset: ['start 72%', 'end 88%'],
   });
 
   const leftFloatY = useTransform(scrollYProgress, [0, 1], [16, -16]);
   const rightFloatY = useTransform(scrollYProgress, [0, 1], [-16, 16]);
 
-  // Handwriting eyebrow + continuous scroll-drawn weaving ribbon
+  // Handwriting eyebrow clip + continuous scroll-drawn weaving ribbon
   const eyebrowClip = useTransform(
     processScroll,
-    [0, 0.24],
+    [0, 0.22],
     ['inset(0 100% 0 0)', 'inset(0 0% 0 0)']
   );
-  const ribbonLength = useTransform(processScroll, [0.06, 0.94], [0, 1]);
-  const ribbonOpacity = useTransform(processScroll, [0.02, 0.12], [0, 1]);
+  const ribbonLength = useTransform(processScroll, [0.04, 0.86], [0, 1]);
+  const ribbonOpacity = useTransform(processScroll, [0.01, 0.12], [0, 1]);
 
   return (
     <section
@@ -247,87 +248,65 @@ const Craft: React.FC = () => {
           </div>
         </div>
 
-        {/* ── PART 2: MY PROCESS — HERE'S HOW I WORK ── */}
-        <div ref={processRef} className="relative pb-10">
-          <div className="text-center mb-14 md:mb-16">
-            <motion.p
-              style={{ clipPath: eyebrowClip }}
-              className="inline-block font-serif italic text-2xl sm:text-[26px] text-[#047857] mb-2"
-            >
-              My Process
-            </motion.p>
-            <Reveal>
-              <h2 className="text-3xl sm:text-4xl md:text-[48px] font-medium text-[#111111] tracking-[-0.025em] leading-[1.1]">
-                Here&apos;s how I work
-              </h2>
-            </Reveal>
-          </div>
+        {/* ── PART 2: MY PROCESS — SCROLL-TRIGGERED CUSTOM FOLDER ── */}
+        <div ref={processRef} className="relative lg:h-[195vh]">
+          <div className="lg:sticky lg:top-24 flex flex-col items-center justify-center lg:min-h-[calc(100vh-7rem)] pb-8">
+            <div className="text-center mb-8 md:mb-10">
+              <motion.p
+                style={{ clipPath: eyebrowClip }}
+                className="inline-block font-serif italic text-2xl sm:text-[26px] text-[#047857] mb-2"
+              >
+                My Process
+              </motion.p>
+              <Reveal>
+                <h2 className="text-3xl sm:text-4xl md:text-[48px] font-medium text-[#111111] tracking-[-0.025em] leading-[1.1]">
+                  Here&apos;s how I work
+                </h2>
+              </Reveal>
+            </div>
 
-          <div className="relative max-w-5xl mx-auto">
-            {/* CONTINUOUS FULL-BLEED RIBBON (z-0 — threads smoothly behind the tilted cards & extends past screen edges) */}
-            <motion.svg
-              aria-hidden="true"
-              viewBox="0 0 1600 340"
-              preserveAspectRatio="none"
-              fill="none"
-              style={{ opacity: ribbonOpacity }}
-              className="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-screen h-[360px] z-0 overflow-visible"
-            >
-              {/* Soft ribbon shadow */}
-              <motion.path
-                d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
-                stroke="#047857"
-                strokeOpacity="0.12"
-                strokeWidth="22"
-                strokeLinecap="round"
-                transform="translate(0, 7)"
-                style={{ pathLength: ribbonLength }}
-              />
-              {/* Main Deep Emerald ribbon */}
-              <motion.path
-                d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
-                stroke="#047857"
-                strokeWidth="16"
-                strokeLinecap="round"
-                style={{ pathLength: ribbonLength }}
-              />
-              {/* Subtle silk highlight thread */}
-              <motion.path
-                d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
-                stroke="#A7F3D0"
-                strokeOpacity="0.5"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                style={{ pathLength: ribbonLength }}
-              />
-            </motion.svg>
+            <div className="relative w-full max-w-5xl mx-auto">
+              {/* CONTINUOUS FULL-BLEED RIBBON (z-0 — threads smoothly behind the folder & cards, extending past screen edges) */}
+              <motion.svg
+                aria-hidden="true"
+                viewBox="0 0 1600 340"
+                preserveAspectRatio="none"
+                fill="none"
+                style={{ opacity: ribbonOpacity }}
+                className="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-screen h-[360px] z-0 overflow-visible"
+              >
+                {/* Soft ribbon shadow */}
+                <motion.path
+                  d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
+                  stroke="#047857"
+                  strokeOpacity="0.12"
+                  strokeWidth="22"
+                  strokeLinecap="round"
+                  transform="translate(0, 7)"
+                  style={{ pathLength: ribbonLength }}
+                />
+                {/* Main Deep Emerald ribbon */}
+                <motion.path
+                  d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
+                  stroke="#047857"
+                  strokeWidth="16"
+                  strokeLinecap="round"
+                  style={{ pathLength: ribbonLength }}
+                />
+                {/* Subtle silk highlight thread */}
+                <motion.path
+                  d="M -100 225 C 90 225, 190 95, 340 135 C 470 170, 535 16, 650 18 C 770 20, 815 260, 945 316 C 1065 365, 1175 190, 1320 155 C 1455 122, 1550 150, 1700 105"
+                  stroke="#A7F3D0"
+                  strokeOpacity="0.5"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                  style={{ pathLength: ribbonLength }}
+                />
+              </motion.svg>
 
-            {/* PROCESS CARDS (z-10 — cast natural depth over the ribbon with zero hard clip cuts) */}
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-6 items-start">
-              {PROCESS_STEPS.map((step, idx) => (
-                <motion.article
-                  key={step.number}
-                  initial={{ opacity: 0, y: 16, rotate: 0 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: step.tilt }}
-                  whileHover={{ rotate: 0, y: -4 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: idx * 0.08, ease: EASE_EDITORIAL }}
-                  className={`bg-white border border-[rgba(17,17,17,0.08)] rounded-[20px] p-7 sm:p-8 min-h-[255px] sm:min-h-[275px] flex flex-col justify-between shadow-[0_14px_36px_rgba(0,0,0,0.08)] transition-shadow duration-200 hover:shadow-[0_18px_44px_rgba(4,120,87,0.12)] ${step.staggerClass}`}
-                >
-                  <span className="font-mono text-3xl sm:text-4xl font-medium text-[#111111] tabular-nums tracking-[-0.03em]">
-                    {step.number}
-                  </span>
-
-                  <div className="mt-10 space-y-2.5">
-                    <h3 className="text-xl sm:text-2xl font-medium text-[#111111] tracking-[-0.015em]">
-                      {step.title}
-                    </h3>
-                    <p className="text-[14px] text-[#525252] leading-relaxed">
-                      {step.description}
-                    </p>
-                  </div>
-                </motion.article>
-              ))}
+              <div className="relative z-10">
+                <ProcessFolder steps={PROCESS_STEPS} progress={processScroll} />
+              </div>
             </div>
           </div>
         </div>

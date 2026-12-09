@@ -2,12 +2,15 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { EASE_EDITORIAL } from './EditorialPrimitives';
+import TechText from './bits/TechText';
+import { lockPageScroll, resetPageScrollTop } from '../lib/scrollLock';
 
 const IntroCurtain: React.FC = () => {
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+  const [scrollLocked, setScrollLocked] = useState<boolean>(() => visible);
   const [phase, setPhase] = useState<'logo' | 'stage'>('logo');
   const [progress, setProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
@@ -17,10 +20,30 @@ const IntroCurtain: React.FC = () => {
     setVisible(false);
   }, []);
 
+  // Keep page + Lenis scroll completely locked until the curtain has finished exiting
+  useEffect(() => {
+    if (!scrollLocked) return;
+    resetPageScrollTop();
+    const unlockScroll = lockPageScroll();
+
+    return () => {
+      resetPageScrollTop();
+      unlockScroll();
+    };
+  }, [scrollLocked]);
+
+  // Safety fallback to ensure scroll unlocks right after the 1.05s exit transition
+  useEffect(() => {
+    if (visible || !scrollLocked) return;
+    const safetyTimer = window.setTimeout(() => {
+      setScrollLocked(false);
+    }, 1200);
+    return () => window.clearTimeout(safetyTimer);
+  }, [visible, scrollLocked]);
+
   // Act 1: Craft the logo live in Figma (~2.35s), then dissolve into Act 2 (main stage)
   useEffect(() => {
     if (!visible) return;
-    document.body.style.overflow = 'hidden';
 
     const phaseTimer = window.setTimeout(() => {
       setPhase('stage');
@@ -28,7 +51,6 @@ const IntroCurtain: React.FC = () => {
 
     return () => {
       window.clearTimeout(phaseTimer);
-      document.body.style.overflow = '';
     };
   }, [visible]);
 
@@ -109,7 +131,7 @@ const IntroCurtain: React.FC = () => {
   return (
     <AnimatePresence
       onExitComplete={() => {
-        document.body.style.overflow = '';
+        setScrollLocked(false);
       }}
     >
       {visible && (
@@ -287,7 +309,7 @@ const IntroCurtain: React.FC = () => {
                     initial={{ scaleX: 0, scaleY: 0, opacity: 0 }}
                     animate={{ scaleX: 1, scaleY: 1, opacity: 1 }}
                     transition={{ duration: 1.45, delay: 0.15, ease: EASE_EDITORIAL }}
-                    className="pointer-events-none absolute inset-0 origin-top-left border-[1.5px] border-[#047857] bg-[#ECFDF5]/50"
+                    className="pointer-events-none absolute inset-0 origin-top-left border-[1.5px] border-[#047857] bg-[#ECFDF5]/25"
                   >
                     <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-white border-[1.5px] border-[#047857]" />
                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white border-[1.5px] border-[#047857]" />
@@ -324,17 +346,42 @@ const IntroCurtain: React.FC = () => {
                   </motion.span>
 
                   <div className="relative z-10 flex flex-col items-center text-center">
-                    {/* Masked display name */}
-                    <div className="overflow-hidden">
-                      <motion.h1
-                        initial={{ y: '105%' }}
-                        animate={{ y: '0%' }}
-                        transition={{ duration: 1.15, delay: 0.35, ease: EASE_EDITORIAL }}
-                        className="text-3xl sm:text-5xl md:text-6xl font-medium text-[#111111] tracking-[-0.03em] leading-[1.08]"
-                      >
-                        Kent John Chavo
-                      </motion.h1>
-                    </div>
+                    {/* Auto-animated single-pass Figma Tech Text display name */}
+                    <h1 className="sr-only">Kent John Chavo</h1>
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.85, delay: 0.25, ease: EASE_EDITORIAL }}
+                      className="w-[min(80vw,640px)] h-[92px] sm:h-[118px] md:h-[136px]"
+                    >
+                      <TechText
+                        text="Kent John Chavo"
+                        fontFamily='"Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif'
+                        fontWeight={500}
+                        fontSize={66}
+                        letterSpacing={-0.03}
+                        color="#111111"
+                        accentColor="#047857"
+                        strokeColor="#047857"
+                        align="center"
+                        reveal="letter"
+                        lineStyle="dashed"
+                        dashLength={4.5}
+                        dashGap={2.5}
+                        strokeWidth={1.65}
+                        specks={0}
+                        selection={true}
+                        labels={true}
+                        figmaStyle={true}
+                        sweep={true}
+                        sweepOnce={true}
+                        sweepDelay={0.3}
+                        sweepDuration={1.85}
+                        interactive={false}
+                        draggable={false}
+                        clickKick={false}
+                      />
+                    </motion.div>
 
                     {/* Drawn Deep Emerald rule */}
                     <motion.div

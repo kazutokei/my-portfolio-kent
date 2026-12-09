@@ -331,7 +331,10 @@ const About: React.FC = () => {
                   className="bg-white border border-[rgba(17,17,17,0.08)] rounded-[12px] p-5 flex flex-col"
                 >
                   <div className="flex items-center gap-3.5 pb-4 mb-4 border-b border-[rgba(17,17,17,0.06)]">
-                    <div className="relative w-11 h-11 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] shrink-0 flex items-center justify-center overflow-hidden">
+                    <div
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="relative w-11 h-11 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] shrink-0 flex items-center justify-center overflow-hidden select-none"
+                    >
                       {'fallbackLabel' in org && org.fallbackLabel && (
                         <span className="font-mono text-xs font-medium text-[#047857]">
                           {org.fallbackLabel}
@@ -340,7 +343,8 @@ const About: React.FC = () => {
                       <img
                         src={org.logo}
                         alt={org.org}
-                        className="absolute inset-0 w-full h-full object-cover scale-[1.16]"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.16]"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none';
                         }}
