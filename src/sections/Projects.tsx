@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
-import { Play, X, Check, ArrowUpRight, ArrowDown } from 'lucide-react';
+import { Play, X, Check, ArrowUpRight } from 'lucide-react';
 import { projectsData } from '../data/portfolioData';
 import type { Project } from '../data/portfolioData';
 import {
@@ -192,19 +192,13 @@ const getDriftPreset = (width: number): DriftPreset => {
   return { columns: 6, tileSize: 192, gap: 16, radius: 14, tilt: 14, turn: -12, depth: 96, speed: 32, fade: 0.5 };
 };
 
-interface ProjectsProps {
-  onNavigate?: (href: string) => void;
-}
-
-const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
+const Projects: React.FC = () => {
   const [activeTab, setActiveTab] = useState<WorkTab>('software');
   const [selectedGraphic, setSelectedGraphic] = useState<Project | null>(null);
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
-  const [isWorkInView, setIsWorkInView] = useState(false);
   const [driftPreset, setDriftPreset] = useState<DriftPreset>(() =>
     getDriftPreset(typeof window !== 'undefined' ? window.innerWidth : 1280)
   );
-  const workSectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onResize = () => {
@@ -214,28 +208,6 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
-
-  useEffect(() => {
-    const el = workSectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsWorkInView(entry.isIntersecting);
-      },
-      { threshold: 0, rootMargin: '-15% 0px -15% 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const handleSkipToNext = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (onNavigate) {
-      e.preventDefault();
-      onNavigate('#experience');
-    }
-  };
 
   const codeProjects = useMemo(
     () => projectsData.filter((p) => p.type === 'code'),
@@ -292,7 +264,7 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
 
   return (
     <>
-      <section id="work" ref={workSectionRef} className="relative py-20 md:py-28 px-6">
+      <section id="work" className="relative py-20 md:py-28 px-6">
         <div className="max-w-6xl mx-auto">
           <Reveal>
             <SectionHeader
@@ -365,8 +337,8 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                     Selected publicity materials, event primers, and organizational branding produced for USTP CDO student organizations and campus campaigns.
                   </p>
                   <p className="font-mono text-[11px] text-[#737373] shrink-0">
-                    <span className="sm:hidden">{graphicProjects.length} archived works · Tap any work to inspect</span>
-                    <span className="hidden sm:inline">{graphicProjects.length} archived works · Hover to lift · Click to inspect</span>
+                    <span className="sm:hidden">Tap any work to inspect</span>
+                    <span className="hidden sm:inline">Hover to lift · Click to inspect</span>
                   </p>
                 </div>
 
@@ -476,24 +448,6 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
           </AnimatePresence>
         </div>
       </section>
-
-      {/* Mobile-only floating Skip button while browsing Graphic Design */}
-      <AnimatePresence>
-        {activeTab === 'graphics' && isWorkInView && !selectedGraphic && (
-          <motion.a
-            href="#experience"
-            onClick={handleSkipToNext}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-            className="md:hidden fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#047857] text-white text-[13px] font-medium shadow-[0_10px_28px_rgba(4,120,87,0.3)] active:scale-[0.97] transition-transform"
-          >
-            <span>Skip gallery</span>
-            <ArrowDown className="w-3.5 h-3.5 stroke-[1.75]" />
-          </motion.a>
-        )}
-      </AnimatePresence>
 
       {/* Graphic Design Lightbox */}
       <AnimatePresence>

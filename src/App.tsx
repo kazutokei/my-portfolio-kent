@@ -85,7 +85,7 @@ function App() {
         <main>
           <Hero onNavigate={handleNavigate} />
           <Craft />
-          <Projects onNavigate={handleNavigate} />
+          <Projects />
           <Experience />
           <About />
           <TechStack />
