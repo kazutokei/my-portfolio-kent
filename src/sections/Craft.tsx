@@ -157,6 +157,11 @@ const Craft: React.FC = () => {
   const rightFloatY = useTransform(scrollYProgress, [0, 1], [-16, 16]);
 
   // Handwriting eyebrow clip + continuous scroll-drawn weaving ribbon
+  const principlesEyebrowClip = useTransform(
+    highlightProgress,
+    [0, 0.22],
+    ['inset(0 100% 0 0)', 'inset(0 0% 0 0)']
+  );
   const eyebrowClip = useTransform(
     processScroll,
     [0, 0.22],
@@ -173,11 +178,14 @@ const Craft: React.FC = () => {
       <div className="max-w-6xl mx-auto space-y-28 md:space-y-36">
         {/* ── PART 1: MY PRINCIPLES + FLOATING TILTED PILLS ── */}
         <div ref={principlesRef} className="relative">
-          <Reveal className="flex flex-col items-center text-center">
-            <p className="font-serif italic text-2xl sm:text-[26px] text-[#047857] mb-6">
+          <div className="flex flex-col items-center text-center">
+            <motion.p
+              style={isDesktop ? { clipPath: principlesEyebrowClip } : undefined}
+              className="inline-block font-serif italic text-2xl sm:text-[26px] text-[#047857] mb-6"
+            >
               What I Do Best
-            </p>
-          </Reveal>
+            </motion.p>
+          </div>
 
           <div className="relative flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-10">
             {/* Left floating pills (desktop) */}
