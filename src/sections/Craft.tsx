@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import {
   Code2,
@@ -128,6 +128,15 @@ function ScrollPill({
 }
 
 const Craft: React.FC = () => {
+  const [isDesktop, setIsDesktop] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   const principlesRef = useRef<HTMLDivElement>(null);
   const processRef = useRef<HTMLDivElement>(null);
 
@@ -172,6 +181,7 @@ const Craft: React.FC = () => {
 
           <div className="relative flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-10">
             {/* Left floating pills (desktop) */}
+            {isDesktop && (
             <motion.div
               style={{ y: leftFloatY }}
               className="hidden lg:flex flex-col gap-5 shrink-0 w-[192px]"
@@ -186,6 +196,7 @@ const Craft: React.FC = () => {
                 />
               ))}
             </motion.div>
+            )}
 
             {/* Center editorial split-tone statement */}
             <Reveal className="max-w-2xl text-center px-2">
@@ -208,6 +219,7 @@ const Craft: React.FC = () => {
             </Reveal>
 
             {/* Right floating pills (desktop) */}
+            {isDesktop && (
             <motion.div
               style={{ y: rightFloatY }}
               className="hidden lg:flex flex-col items-end gap-5 shrink-0 w-[192px]"
@@ -222,6 +234,7 @@ const Craft: React.FC = () => {
                 />
               ))}
             </motion.div>
+            )}
 
             {/* Compact pill wrap for mobile/tablet */}
             <div className="flex lg:hidden flex-wrap items-center justify-center gap-2.5 max-w-xl">
@@ -253,7 +266,7 @@ const Craft: React.FC = () => {
           <div className="lg:sticky lg:top-24 flex flex-col items-center justify-center lg:min-h-[calc(100vh-7rem)] pb-8">
             <div className="text-center mb-8 md:mb-10">
               <motion.p
-                style={{ clipPath: eyebrowClip }}
+                style={isDesktop ? { clipPath: eyebrowClip } : undefined}
                 className="inline-block font-serif italic text-2xl sm:text-[26px] text-[#047857] mb-2"
               >
                 My Process
@@ -267,6 +280,7 @@ const Craft: React.FC = () => {
 
             <div className="relative w-full max-w-5xl mx-auto">
               {/* CONTINUOUS FULL-BLEED RIBBON (z-0 — threads smoothly behind the folder & cards, extending past screen edges) */}
+              {isDesktop && (
               <motion.svg
                 aria-hidden="true"
                 viewBox="0 0 1600 340"
@@ -303,6 +317,7 @@ const Craft: React.FC = () => {
                   style={{ pathLength: ribbonLength }}
                 />
               </motion.svg>
+              )}
 
               <div className="relative z-10">
                 <ProcessFolder steps={PROCESS_STEPS} progress={processScroll} />

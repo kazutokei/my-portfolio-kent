@@ -1,6 +1,19 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, MotionValue, useReducedMotion } from 'framer-motion';
+import React, { useRef, useState, useEffect } from 'react';
+import { motion, useTransform, useInView, MotionValue, useReducedMotion } from 'framer-motion';
 import { EASE_EDITORIAL } from '../EditorialPrimitives';
+
+const useIsDesktop = (): boolean => {
+  const [isDesktop, setIsDesktop] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return isDesktop;
+};
 
 export interface ProcessStep {
   number: string;
@@ -33,15 +46,20 @@ const FolderBackPlate: React.FC<{ tabLabel?: string }> = ({ tabLabel = 'My Proce
   </div>
 );
 
-const FolderFrontFlap: React.FC<{ flapRotateX: MotionValue<number> }> = ({ flapRotateX }) => (
+const FolderFrontFlap: React.FC<{ flapRotateX?: MotionValue<number>; open?: boolean }> = ({
+  flapRotateX,
+  open = false,
+}) => (
   <motion.div
     aria-hidden="true"
     style={{
-      rotateX: flapRotateX,
+      ...(flapRotateX ? { rotateX: flapRotateX } : { transformPerspective: 900 }),
       transformOrigin: 'bottom center',
-      transformStyle: 'preserve-3d',
+      backfaceVisibility: 'hidden',
     }}
-    className="pointer-events-none absolute inset-x-0 bottom-0 h-[156px] sm:h-[166px] rounded-[20px] bg-gradient-to-b from-[#059669] via-[#047857] to-[#065F46] border-t border-[#6EE7B7]/45 shadow-[0_18px_38px_-12px_rgba(4,120,87,0.42),inset_0_1px_0_rgba(255,255,255,0.24)]"
+    animate={flapRotateX ? undefined : { rotateX: open ? -48 : 0 }}
+    transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+    className="pointer-events-none absolute inset-x-0 bottom-0 h-[156px] sm:h-[166px] rounded-[20px] bg-gradient-to-b from-[#059669] via-[#047857] to-[#065F46] border-t border-[#6EE7B7]/45 shadow-[0_12px_26px_-10px_rgba(4,120,87,0.36)] lg:shadow-[0_18px_38px_-12px_rgba(4,120,87,0.42),inset_0_1px_0_rgba(255,255,255,0.24)]"
   >
     {/* Subtle embossed architectural detail on front flap */}
     <div className="absolute inset-x-5 top-4 flex items-center justify-between">
@@ -56,15 +74,12 @@ const FolderFrontFlap: React.FC<{ flapRotateX: MotionValue<number> }> = ({ flapR
 );
 
 const FolderVisual: React.FC<{
-  flapRotateX: MotionValue<number>;
+  open: boolean;
   tabLabel?: string;
   children?: React.ReactNode;
-}> = ({ flapRotateX, tabLabel = 'My Process', children }) => {
+}> = ({ open, tabLabel = 'My Process', children }) => {
   return (
-    <div
-      className="relative w-[290px] sm:w-[320px] h-[206px] sm:h-[220px] select-none"
-      style={{ perspective: '1100px' }}
-    >
+    <div className="relative w-[290px] sm:w-[320px] h-[206px] sm:h-[220px] select-none">
       <div className="absolute inset-0 z-10">
         <FolderBackPlate tabLabel={tabLabel} />
       </div>
@@ -72,7 +87,7 @@ const FolderVisual: React.FC<{
         {children}
       </div>
       <div className="pointer-events-none absolute inset-0 z-30" style={{ perspective: '1100px' }}>
-        <FolderFrontFlap flapRotateX={flapRotateX} />
+        <FolderFrontFlap open={open} />
       </div>
     </div>
   );
@@ -132,22 +147,19 @@ const DesktopProcessCard: React.FC<DesktopCardProps> = ({ step, index, progress 
 
 const MobileProcessFolder: React.FC<{ steps: ProcessStep[] }> = ({ steps }) => {
   const mobileRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: mobileRef,
-    offset: ['start 85%', 'start 25%'],
-  });
-  const flapRotateX = useTransform(scrollYProgress, [0, 0.75], [0, -54]);
-  const peekY0 = useTransform(scrollYProgress, [0, 0.8], [-10, -34]);
-  const peekY1 = useTransform(scrollYProgress, [0, 0.8], [-16, -46]);
-  const peekY2 = useTransform(scrollYProgress, [0, 0.8], [-10, -34]);
+  const inView = useInView(mobileRef, { once: true, amount: 0.25 });
+  const sheetTransition = { duration: 0.65, ease: EASE_EDITORIAL };
 
   return (
     <div ref={mobileRef} className="relative lg:hidden flex flex-col items-center gap-10 pt-8">
-      <FolderVisual flapRotateX={flapRotateX} tabLabel="My Process">
-        {/* Decorative peeking sheets inside the mobile folder */}
+      <FolderVisual open={inView} tabLabel="My Process">
+        {/* Decorative peeking sheets inside the mobile folder (one-shot GPU tween, no scroll scrubbing) */}
         <motion.div
           aria-hidden="true"
-          style={{ y: peekY0, x: -34, rotate: -7 }}
+          initial={{ y: -10 }}
+          animate={{ y: inView ? -34 : -10 }}
+          transition={sheetTransition}
+          style={{ x: -34, rotate: -7 }}
           className="absolute w-[176px] h-[120px] rounded-[14px] bg-white border border-[rgba(17,17,17,0.08)] shadow-sm p-3"
         >
           <span className="font-mono text-[11px] font-medium text-[#047857]">01</span>
@@ -155,7 +167,10 @@ const MobileProcessFolder: React.FC<{ steps: ProcessStep[] }> = ({ steps }) => {
         </motion.div>
         <motion.div
           aria-hidden="true"
-          style={{ y: peekY1, x: 0, rotate: 0 }}
+          initial={{ y: -16 }}
+          animate={{ y: inView ? -46 : -16 }}
+          transition={sheetTransition}
+          style={{ x: 0, rotate: 0 }}
           className="absolute z-10 w-[184px] h-[126px] rounded-[14px] bg-white border border-[rgba(17,17,17,0.08)] shadow-md p-3"
         >
           <span className="font-mono text-[11px] font-medium text-[#047857]">02</span>
@@ -163,7 +178,10 @@ const MobileProcessFolder: React.FC<{ steps: ProcessStep[] }> = ({ steps }) => {
         </motion.div>
         <motion.div
           aria-hidden="true"
-          style={{ y: peekY2, x: 34, rotate: 7 }}
+          initial={{ y: -10 }}
+          animate={{ y: inView ? -34 : -10 }}
+          transition={sheetTransition}
+          style={{ x: 34, rotate: 7 }}
           className="absolute w-[176px] h-[120px] rounded-[14px] bg-white border border-[rgba(17,17,17,0.08)] shadow-sm p-3"
         >
           <span className="font-mono text-[11px] font-medium text-[#047857]">03</span>
@@ -204,12 +222,40 @@ const MobileProcessFolder: React.FC<{ steps: ProcessStep[] }> = ({ steps }) => {
   );
 };
 
-const ProcessFolder: React.FC<ProcessFolderProps> = ({ steps, progress }) => {
-  const prefersReduced = useReducedMotion();
-
+const DesktopProcessFolder: React.FC<ProcessFolderProps> = ({ steps, progress }) => {
   const flapRotateX = useTransform(progress, [0.02, 0.34], [0, -58]);
   const folderY = useTransform(progress, [0.16, 0.76], [16, 168]);
   const folderScale = useTransform(progress, [0.2, 0.76], [1, 0.86]);
+
+  return (
+    <div className="flex relative w-full h-[520px] items-center justify-center select-none">
+      {/* Layer 1 (z-10): Folder back plate + tab */}
+      <motion.div
+        style={{ y: folderY, scale: folderScale }}
+        className="pointer-events-none absolute z-10 w-[320px] h-[220px]"
+      >
+        <FolderBackPlate tabLabel="My Process" />
+      </motion.div>
+
+      {/* Layer 2 (z-20): Independent full-scale process cards */}
+      {steps.map((step, idx) => (
+        <DesktopProcessCard key={step.number} step={step} index={idx} progress={progress} />
+      ))}
+
+      {/* Layer 3 (z-30): Folder 3D hinged front flap */}
+      <motion.div
+        style={{ y: folderY, scale: folderScale, perspective: '1100px' }}
+        className="pointer-events-none absolute z-30 w-[320px] h-[220px]"
+      >
+        <FolderFrontFlap flapRotateX={flapRotateX} />
+      </motion.div>
+    </div>
+  );
+};
+
+const ProcessFolder: React.FC<ProcessFolderProps> = ({ steps, progress }) => {
+  const prefersReduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
 
   if (prefersReduced) {
     return (
@@ -232,40 +278,10 @@ const ProcessFolder: React.FC<ProcessFolderProps> = ({ steps, progress }) => {
     );
   }
 
-  return (
-    <>
-      {/* Desktop scroll-scrubbed 3D folder (3 sibling depth layers: back z-10, cards z-20, flap z-30) */}
-      <div className="hidden lg:flex relative w-full h-[520px] items-center justify-center select-none">
-        {/* Layer 1 (z-10): Folder back plate + tab */}
-        <motion.div
-          style={{ y: folderY, scale: folderScale }}
-          className="pointer-events-none absolute z-10 w-[320px] h-[220px]"
-        >
-          <FolderBackPlate tabLabel="My Process" />
-        </motion.div>
-
-        {/* Layer 2 (z-20): Independent full-scale process cards */}
-        {steps.map((step, idx) => (
-          <DesktopProcessCard
-            key={step.number}
-            step={step}
-            index={idx}
-            progress={progress}
-          />
-        ))}
-
-        {/* Layer 3 (z-30): Folder 3D hinged front flap */}
-        <motion.div
-          style={{ y: folderY, scale: folderScale, perspective: '1100px' }}
-          className="pointer-events-none absolute z-30 w-[320px] h-[220px]"
-        >
-          <FolderFrontFlap flapRotateX={flapRotateX} />
-        </motion.div>
-      </div>
-
-      {/* Mobile & tablet scroll-triggered folder + clean stacked cards */}
-      <MobileProcessFolder steps={steps} />
-    </>
+  return isDesktop ? (
+    <DesktopProcessFolder steps={steps} progress={progress} />
+  ) : (
+    <MobileProcessFolder steps={steps} />
   );
 };
 
