@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-kent-gamma.vercel.app/sitemap.xml
