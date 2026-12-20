@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-kent-gamma.vercel.app/sitemap.xml
+Sitemap: https://kentchavo.is-a.dev/sitemap.xml
