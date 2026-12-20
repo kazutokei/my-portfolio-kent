@@ -292,13 +292,13 @@ const IntroCurtain: React.FC = () => {
                     >
                       <path
                         d="M4.5 3.5L19.5 11.2L12.6 13.4L10.2 20.5L4.5 3.5Z"
-                        fill="#111111"
+                        fill="#047857"
                         stroke="#FFFFFF"
                         strokeWidth="1.75"
                         strokeLinejoin="round"
                       />
                     </svg>
-                    <span className="mt-3.5 -ml-1 px-2 py-0.5 rounded-[5px] bg-[#111111] text-white font-mono text-[11px] leading-none shadow-xs">
+                    <span className="mt-3.5 -ml-1 px-2 py-0.5 rounded-[5px] bg-[#047857] text-white font-mono text-[11px] leading-none ring-1 ring-white/85 shadow-xs">
                       Kent
                     </span>
                   </motion.span>

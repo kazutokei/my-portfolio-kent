@@ -178,48 +178,6 @@ export const graphicFiles = [
 
 export const codeAndVideoProjects: Project[] = [
   {
-    id: 1,
-    type: 'code',
-    category: 'EdTech LMS · Web & Mobile Platform',
-    title: 'AdaptiveHub LMS',
-    description: 'A localized web and mobile Learning Management System and school software platform engineered for Philippine institutions with DepEd MATATAG & CHED curriculum alignment, AI-assisted learning tools, and offline-resilient workflows.',
-    imageUrl: '/adaptivehub_thumbnail.webp',
-    wideBanner: true,
-    tags: ['PHP', 'Blade', 'Laravel', 'Flutter', 'Tailwind CSS', 'PostgreSQL'],
-    metrics: [
-      { value: 'DepEd', label: 'MATATAG & CHED ready' },
-      { value: 'AI', label: 'Adaptive learning tools' },
-      { value: 'Mobile', label: 'Web & Flutter apps' },
-    ],
-    features: [
-      'Localized curriculum modules aligned with DepEd MATATAG & CHED standards',
-      'Automated gradebook computations and DepEd report generation',
-      'AI-assisted practice questions and offline-resilient web & mobile workflows',
-    ],
-    liveStatus: 'Production Platform',
-  },
-  {
-    id: 2,
-    type: 'code',
-    category: 'Digital Library System · Web & Mobile',
-    title: 'Adaptive Library',
-    description: 'A cloud-connected digital library and campus facility platform built as part of the AdaptiveHub EdTech suite. Streamlines high-volume book cataloging, circulation tracking, touchless kiosk check-ins, and student mobile discovery.',
-    imageUrl: '/adaptive-library_thumbnail.webp',
-    wideBanner: true,
-    tags: ['Flutter', 'PHP', 'Blade', 'Laravel', 'QR / Biometrics'],
-    metrics: [
-      { value: '500K+', label: 'Catalog record capacity' },
-      { value: 'Mobile', label: 'Flutter companion app' },
-      { value: 'QR', label: 'Touchless kiosk check-in' },
-    ],
-    features: [
-      'High-speed digital cataloging and circulation management for school libraries',
-      'Touchless QR and biometric kiosk check-in integrated with campus systems',
-      'Cross-platform student companion app with catalog search and reservations',
-    ],
-    liveStatus: 'Production Platform',
-  },
-  {
     id: 3,
     type: 'code',
     category: 'Web Application · Client System',
@@ -262,6 +220,27 @@ export const codeAndVideoProjects: Project[] = [
     ],
     githubUrl: 'https://github.com/wency01x/StudentRecordLocatorSystem.git',
     liveStatus: 'Desktop Client · USTP CDO',
+  },
+  {
+    id: 2,
+    type: 'code',
+    category: 'Internship Contribution · Web & Mobile',
+    title: 'Adaptive Library',
+    description: 'A digital library platform built collaboratively with the CK engineering team and fellow interns. Helped establish the project foundation from initial starter files and contributed to core web and mobile setup.',
+    imageUrl: '/adaptive-library_thumbnail.webp',
+    wideBanner: true,
+    tags: ['Flutter', 'PHP', 'Blade', 'Laravel', 'QR / Biometrics'],
+    metrics: [
+      { value: 'Intern', label: 'Team contribution' },
+      { value: '0 → 1', label: 'Project foundation' },
+      { value: 'Web/App', label: 'Laravel & Flutter stack' },
+    ],
+    features: [
+      'Helped set up the initial repository structure and foundational modules from starter files',
+      'Collaborated with company developers and fellow interns on core library workflows',
+      'Performed cross-platform manual and UI/UX QA testing during development',
+    ],
+    liveStatus: 'Internship · CK Children’s Publishing',
   },
   {
     id: 5,
