@@ -355,7 +355,7 @@ const IntroCurtain: React.FC = () => {
 
                   <div className="relative z-10 flex flex-col items-center text-center">
                     {/* Auto-animated single-pass Figma Tech Text display name */}
-                    <h1 className="sr-only">Kent John Chavo</h1>
+                    <span className="sr-only">Kent John Chavo</span>
                     <motion.div
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
