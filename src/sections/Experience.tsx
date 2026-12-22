@@ -21,7 +21,7 @@ const EXPERIENCES: ExperienceItem[] = [
     type: 'Internship',
     active: false,
     highlights: [
-      'Collaborated with the engineering team and fellow interns on AdaptiveHub LMS (targeted code updates and fixes) and helped establish the initial codebase foundation for Adaptive Library.',
+      'Collaborated with the engineering team and fellow interns on a learning management system (targeted code updates and fixes) and helped establish the initial codebase foundation for a digital library web platform.',
       'Conducted functional, smoke, manual, and cross-platform UI/UX quality assurance testing to identify, document, and report bugs prior to feature releases.',
     ],
   },
