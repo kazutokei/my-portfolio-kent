@@ -168,10 +168,61 @@ const TechStack: React.FC = () => {
 
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {currentCategory.items.map((item) => {
-                          const LucideIcon = 'LucideIcon' in item ? item.LucideIcon : undefined;
-                          const iconUrl = 'iconUrl' in item ? item.iconUrl : undefined;
+                          const LucideIcon = item.LucideIcon;
+                          const iconUrl = item.iconUrl;
+                          const level = item.level;
+                          const isPrimary = level === 'primary';
 
-                          return (
+                          return level ? (
+                            <div
+                              key={item.name}
+                              className="flex flex-col gap-2.5 p-3.5 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] hover:border-[#047857]/40 transition-colors duration-150"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div
+                                  onContextMenu={(e) => e.preventDefault()}
+                                  className="w-8 h-8 rounded-[6px] bg-white border border-[rgba(17,17,17,0.06)] flex items-center justify-center shrink-0 p-1.5 select-none"
+                                >
+                                  {iconUrl ? (
+                                    <img
+                                      src={resolveUrl(iconUrl)}
+                                      alt={item.name}
+                                      draggable={false}
+                                      className="pointer-events-none w-full h-full object-contain"
+                                      loading="lazy"
+                                    />
+                                  ) : LucideIcon ? (
+                                    <LucideIcon className="w-4 h-4 text-[#047857]" />
+                                  ) : null}
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                  <span className="text-[13px] font-medium text-[#111111] leading-snug truncate">
+                                    {item.name}
+                                  </span>
+                                  <span
+                                    className={`font-mono text-[10px] uppercase tracking-[0.06em] font-medium ${
+                                      isPrimary ? 'text-[#047857]' : 'text-[#737373]'
+                                    }`}
+                                  >
+                                    {isPrimary ? 'Primary' : 'Familiar'}
+                                  </span>
+                                </div>
+                              </div>
+                              <div
+                                aria-hidden="true"
+                                className="h-[3px] w-full rounded-full bg-[rgba(17,17,17,0.08)] overflow-hidden"
+                              >
+                                <motion.div
+                                  initial={{ scaleX: 0 }}
+                                  animate={{ scaleX: isPrimary ? 1 : 0.5 }}
+                                  transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
+                                  className={`h-full w-full origin-left rounded-full ${
+                                    isPrimary ? 'bg-[#047857]' : 'bg-[#A3A3A3]'
+                                  }`}
+                                />
+                              </div>
+                            </div>
+                          ) : (
                             <div
                               key={item.name}
                               className="flex items-center gap-3 p-3.5 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] hover:border-[#047857]/40 transition-colors duration-150"

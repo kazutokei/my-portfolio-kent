@@ -1,5 +1,5 @@
 import { 
-  MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, Brain, FileText, Kanban, Target, Eye, Clock, MessageCircle 
+  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, Brain, FileText, Kanban, Target, Eye, Clock, MessageCircle 
 } from 'lucide-react';
 
 
@@ -184,6 +184,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'Sift: Local File Triage & Cleanup',
     description: 'A fast, local-first Windows desktop app for sorting messy folders. Preview files, detect exact duplicates, run smart rules, and rapidly triage items one by one with keyboard shortcuts—all completely offline.',
     imageUrl: '/sift_thumbnail.webp',
+    wideBanner: true,
     tags: ['Tauri v2', 'Rust', 'React', 'TypeScript', 'Tailwind CSS', 'Vite'],
     metrics: [
       { value: '100%', label: 'Local & offline-first' },
@@ -205,6 +206,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'iREQUEST: Online Credential Request System',
     description: 'A client project developed for the Office of the University Registrar at USTP CDO. It transitions student credential and document requests from a manual process to a streamlined digital system.',
     imageUrl: '/irequest_thumbnail.webp',
+    wideBanner: true,
     tags: ['React', 'Vite', 'Tailwind CSS', 'Django', 'PostgreSQL', 'Vercel', 'Render'],
     metrics: [
       { value: '04', label: 'Core workflow modules' },
@@ -227,6 +229,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'LocatR: Student Record Locator System',
     description: 'A desktop application requested by the Office of the University Registrar at USTP CDO as a client project to efficiently manage student records, including ID, name, program, and location.',
     imageUrl: '/locatr_thumbnail.webp',
+    wideBanner: true,
     tags: ['Python', 'CustomTkinter', 'SQLite', 'QRCode'],
     metrics: [
       { value: '10-Digit', label: 'Strict ID validation' },
@@ -249,6 +252,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'Name Draw: Gift Exchange Platform',
     description: 'A real-time web app for drawing names at any occasion—from Secret Santa and Eid to New Year’s Eve and office parties. Guests join with a 6-letter room code or invite link, pick gifts asynchronously or in live turns, and share secret wishlists without needing an account.',
     imageUrl: '/name-draw_thumbnail.webp',
+    wideBanner: true,
     tags: ['React', 'JavaScript', 'CSS3', 'Supabase', 'Vercel'],
     metrics: [
       { value: '06', label: 'Occasion themes' },
@@ -271,6 +275,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'AListō: To-Do List App',
     description: 'A lightweight, responsive personal task manager built for students and young professionals to capture daily tasks, set deadlines and priorities, and organize projects across List and Board layouts on desktop and mobile.',
     imageUrl: '/alisto_thumbnail.webp',
+    wideBanner: true,
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'Django', 'PostgreSQL', 'Render'],
     metrics: [
       { value: '05', label: 'Smart task views' },
@@ -299,7 +304,7 @@ export const codeAndVideoProjects: Project[] = [
     id: 9,
     type: 'video',
     title: 'Dialogue as a Way of Life',
-    description: 'A cinematic piece exploring the philosophy and practice of dialogue in everyday life.',
+    description: 'A short film exploring the philosophy and practice of dialogue in everyday life.',
     imageUrl: '/dialogue_thumbnail.webp',
     tags: ['Cinematography', 'Premiere Pro'],
     youtubeId: 'ynf1EWwnFRY'
@@ -323,21 +328,50 @@ export const certificatesData: Certificate[] = [
   }
 ];
 
-export const techStackData = [
+export type SkillLevel = 'primary' | 'familiar';
+
+export interface TechStackItem {
+  name: string;
+  iconUrl?: string;
+  LucideIcon?: React.ComponentType<{ className?: string }>;
+  level?: SkillLevel;
+}
+
+export interface TechStackCategory {
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  items: TechStackItem[];
+}
+
+export const techStackData: TechStackCategory[] = [
   {
-    title: 'Frontend Development',
+    title: 'Languages',
+    description: 'Core programming and markup languages used across web, desktop, and mobile.',
+    icon: Code2,
+    items: [
+      { name: 'TypeScript', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg', level: 'primary' },
+      { name: 'JavaScript', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg', level: 'primary' },
+      { name: 'Python', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg', level: 'primary' },
+      { name: 'HTML5', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg', level: 'primary' },
+      { name: 'CSS3', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg', level: 'primary' },
+      { name: 'PHP', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg', level: 'familiar' },
+      { name: 'Rust', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg', level: 'familiar' },
+      { name: 'Dart', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg', level: 'familiar' }
+    ]
+  },
+  {
+    title: 'Frontend & UI',
     description: 'Building responsive, interactive, and animated user interfaces.',
     icon: MonitorSmartphone,
     items: [
-      { name: 'React', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
-      { name: 'TypeScript', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
-      { name: 'JavaScript', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
-      { name: 'Flutter', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg' },
-      { name: 'Blade', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg' },
-      { name: 'Tailwind CSS', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
-      { name: 'Vite', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg' }, 
-      { name: 'HTML5', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg' },
-      { name: 'CSS3', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg' }
+      { name: 'React', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg', level: 'primary' },
+      { name: 'Tailwind CSS', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg', level: 'primary' },
+      { name: 'Vite', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg', level: 'primary' },
+      { name: 'Framer Motion', iconUrl: '/framer-motion.svg', level: 'primary' },
+      { name: 'Flutter', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg', level: 'familiar' },
+      { name: 'Blade', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg', level: 'familiar' },
+      { name: 'GSAP', iconUrl: '/GSAP_2023.webp', level: 'familiar' }
     ]
   },
   {
@@ -345,40 +379,39 @@ export const techStackData = [
     description: 'Developing server-side logic, APIs, and managing data structures.',
     icon: Database,
     items: [
-      { name: 'Python', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg' },
-      { name: 'PHP', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg' },
-      { name: 'Django', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/django/django-plain.svg' },
-      { name: 'PostgreSQL', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
-      { name: 'Supabase', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg' },
-      { name: 'SQLite', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg' }
+      { name: 'Django', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/django/django-plain.svg', level: 'primary' },
+      { name: 'PostgreSQL', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg', level: 'primary' },
+      { name: 'Supabase', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg', level: 'primary' },
+      { name: 'SQLite', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg', level: 'primary' },
+      { name: 'Laravel', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg', level: 'familiar' }
     ]
   },
   {
     title: 'Visual Design & Video',
-    description: 'Crafting brand identities, layout designs, and cinematic videos.',
+    description: 'Crafting brand identities, layout designs, and video edits.',
     icon: Clapperboard,
     items: [
-      { name: 'Figma', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg' },
-      { name: 'Canva', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg' },
-      { name: 'Photoshop', iconUrl: '/Adobe_Photoshop_CC_icon.svg.png' },
-      { name: 'Premiere Pro', iconUrl: '/Adobe_Premiere_Pro_CC_icon.svg.png' },
-      { name: 'DaVinci Resolve', iconUrl: '/DaVinci_Resolve_17_logo.svg.png' }, 
-      { name: 'CapCut', iconUrl: '/capcut.svg' } 
+      { name: 'Figma', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg', level: 'primary' },
+      { name: 'Canva', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg', level: 'primary' },
+      { name: 'Photoshop', iconUrl: '/Adobe_Photoshop_CC_icon.svg.png', level: 'primary' },
+      { name: 'CapCut', iconUrl: '/capcut.svg', level: 'primary' },
+      { name: 'Premiere Pro', iconUrl: '/Adobe_Premiere_Pro_CC_icon.svg.png', level: 'familiar' },
+      { name: 'DaVinci Resolve', iconUrl: '/DaVinci_Resolve_17_logo.svg.png', level: 'familiar' }
     ]
   },
   {
     title: 'Tools & Utilities',
-    description: 'Version control, UI frameworks, and workflow optimization.',
+    description: 'Version control, deployment platforms, desktop frameworks, and workflow tools.',
     icon: Wrench,
     items: [
-      { name: 'Git', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg' },
-      { name: 'GitHub', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg' },
-      { name: 'Vercel', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg' },
-      { name: 'Tkinter', LucideIcon: Feather }, 
-      { name: 'CustomTkinter', iconUrl: '/custom-tkinter.svg' },
-      { name: 'LaTeX', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/latex/latex-original.svg' },
-      { name: 'Framer Motion', iconUrl: '/framer-motion.svg' },
-      { name: 'GSAP', iconUrl: '/GSAP_2023.webp' }
+      { name: 'Git', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg', level: 'primary' },
+      { name: 'GitHub', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg', level: 'primary' },
+      { name: 'Vercel', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg', level: 'primary' },
+      { name: 'LaTeX', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/latex/latex-original.svg', level: 'primary' },
+      { name: 'Render', iconUrl: 'https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/render.svg', level: 'familiar' },
+      { name: 'Tauri', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tauri/tauri-original.svg', level: 'familiar' },
+      { name: 'Tkinter', LucideIcon: Feather, level: 'familiar' },
+      { name: 'CustomTkinter', iconUrl: '/custom-tkinter.svg', level: 'familiar' }
     ]
   },
   {
@@ -386,9 +419,9 @@ export const techStackData = [
     description: 'Leveraging artificial intelligence for coding, debugging, and productivity.',
     icon: Bot,
     items: [
-      { name: 'ChatGPT', iconUrl: 'https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/openai.svg' },
-      { name: 'Gemini', iconUrl: 'https://logo-teka.com/wp-content/uploads/2026/02/gemini-icon-logo.svg' },
-      { name: 'Claude', iconUrl: '/claude.svg' }
+      { name: 'ChatGPT', iconUrl: 'https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/openai.svg', level: 'primary' },
+      { name: 'Gemini', iconUrl: '/gemini.svg', level: 'primary' },
+      { name: 'Claude', iconUrl: '/claude.svg', level: 'primary' }
     ]
   },
   {
@@ -410,13 +443,6 @@ export const techStackData = [
 // To update or swap any photo: drop images into `public/milestones/` and update the entries below.
 export const milestonesData: MilestoneItem[] = [
   {
-    image: '/milestones/gdsc-2024-logiclympics.webp',
-    text: 'GDSC ’24 · Logiclympics × HackHaven',
-    description: 'Serving on stage as Project Co-Head of GDSC USTP’s Logiclympics × HackHaven 2024.',
-    alt: 'Kent speaking on stage at GDSC USTP Logiclympics x HackHaven 2024',
-    aspect: 1024 / 682,
-  },
-  {
     image: '/milestones/cs-research-bootcamp-2024-pitch.webp',
     text: 'CS Research Bootcamp ’24',
     description: 'Presenting a paper as a 2024 bootcamp participant, a year before returning as a speaker.',
@@ -435,13 +461,6 @@ export const milestonesData: MilestoneItem[] = [
     text: 'BioShed · World IP Day ’24',
     description: 'Showcasing BioShed in the Industrial Design Exhibit during World Intellectual Property Day 2024.',
     alt: 'Certificate of Participation for BioShed in the Industrial Design Exhibit at World Intellectual Property Day Celebration 2024',
-    aspect: 1024 / 576,
-  },
-  {
-    image: '/milestones/cs3-24-25-start.webp',
-    text: 'CS³ ’24–’25 Oath-Taking',
-    description: 'Taking oath at the official start of our 2024–2025 CS³ administration.',
-    alt: 'CS³ 2024-2025 officers taking oath on stage',
     aspect: 1024 / 576,
   },
   {
@@ -505,7 +524,7 @@ export const milestonesData: MilestoneItem[] = [
     text: 'USG ’25–’26 · Kahamili Awards',
     description: 'With the 2025–2026 University Student Government administration at Kahamili Awards 2026.',
     alt: 'USG 2025-2026 administration on stage during Kahamili Awards 2026',
-    aspect: 1024 / 570,
+    aspect: 1024 / 504,
   },
   {
     image: '/milestones/internship-team.webp',
