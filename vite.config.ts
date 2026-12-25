@@ -16,8 +16,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
           'vendor-motion': ['framer-motion'],
-          'vendor-gsap': ['gsap', '@gsap/react'],
-          'vendor-ui': ['lucide-react', '@use-gesture/react'],
+          'vendor-ui': ['lucide-react'],
         },
       },
     },

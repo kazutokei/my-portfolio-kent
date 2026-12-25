@@ -1,21 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Github, Facebook, Instagram, Award, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CornerFrame, EASE_EDITORIAL } from '../components/EditorialPrimitives';
+import { socialLinks } from '../data/portfolioData';
 
 const STATS = [
   { value: '2+', label: 'Years experience' },
   { value: '6+', label: 'Software projects' },
   { value: '100+', label: 'Design works' },
   { value: '2+', label: 'Client systems' },
-];
-
-const SOCIALS = [
-  { name: 'GitHub', href: 'https://github.com/kazutokei', icon: Github },
-  { name: 'WhatsApp', href: 'https://wa.me/qr/J64AU4ZTQBA2N1', icon: MessageCircle },
-  { name: 'Facebook', href: 'https://www.facebook.com/kent.johnn.79', icon: Facebook },
-  { name: 'Instagram', href: 'https://www.instagram.com/e.knnt/', icon: Instagram },
-  { name: 'ORCID', href: 'https://orcid.org/0009-0007-8788-664X', icon: Award },
 ];
 
 interface HeroProps {
@@ -111,7 +104,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
               transition={{ duration: 0.5, delay: 0.26, ease: EASE_EDITORIAL }}
               className="flex items-center gap-2"
             >
-              {SOCIALS.map((social) => (
+              {socialLinks.map((social) => (
                 <a
                   key={social.name}
                   href={social.href}

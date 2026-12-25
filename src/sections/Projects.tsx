@@ -12,11 +12,7 @@ import {
 import DriftWall from '../components/bits/DriftWall';
 import type { DriftWallItem } from '../components/bits/DriftWall';
 import { lockPageScroll } from '../lib/scrollLock';
-
-const resolveUrl = (url?: string) => {
-  if (!url) return '';
-  return url.startsWith('/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
-};
+import { resolveUrl } from '../lib/utils';
 
 const OptimizedImage = ({
   src,

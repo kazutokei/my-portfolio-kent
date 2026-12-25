@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { certificatesData } from '../data/portfolioData';
 import { Reveal, SectionHeader } from '../components/EditorialPrimitives';
+import { resolveUrl } from '../lib/utils';
 
 const BIO_PARAGRAPHS = [
   'I am Kent, a Computer Science undergraduate and aspiring Full-Stack Developer from Cagayan de Oro. With a background in graphic design and organizational branding, I build real-world software that pairs dependable backend logic with clear, responsive interfaces.',
@@ -176,11 +177,6 @@ const AFFILIATIONS = [
     ],
   },
 ];
-
-const resolveUrl = (url?: string) => {
-  if (!url) return '';
-  return url.startsWith('/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
-};
 
 const About: React.FC = () => {
   const bioRef = useRef<HTMLDivElement>(null);

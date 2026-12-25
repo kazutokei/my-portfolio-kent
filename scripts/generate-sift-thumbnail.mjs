@@ -162,16 +162,14 @@ function buildBackgroundSvg() {
     <rect x="0" y="0" width="350" height="350" rx="84" fill="url(#badgeGrad)" stroke="#e5a93c" stroke-opacity="0.45" stroke-width="3"/>
     <rect x="18" y="18" width="314" height="314" rx="70" fill="none" stroke="#ededed" stroke-opacity="0.06" stroke-width="1.5"/>
     <!-- Sift 3-bar funnel icon -->
-    <rect x="70" y="96" width="210" height="36" rx="18" fill="#e5a93c"/>
+    <rect x="70" y="96" width="210" height="36" rx="18" fill="#ededed"/>
     <rect x="106" y="157" width="138" height="36" rx="18" fill="#ededed"/>
-    <rect x="142" y="218" width="66" height="36" rx="18" fill="#4cc38a"/>
+    <rect x="142" y="218" width="66" height="36" rx="18" fill="#e5a93c"/>
   </g>
 
   <!-- Giant right wordmark behind the laptop (matching iREQUEST / LocatR / Name Draw / AListo) -->
   <g>
     <text x="1185" y="512" font-family="'Segoe UI', Arial, sans-serif" font-size="330" font-weight="800" letter-spacing="-10" fill="#ededed">Sift</text>
-    <!-- Amber accent dot centered directly over the lowercase 'i' dot -->
-    <circle cx="1410" cy="296" r="28" fill="#e5a93c"/>
     <!-- Subtitle echoing LocatR's 'Locator System' -->
     <text x="1198" y="592" font-family="'Segoe UI', Arial, sans-serif" font-size="48" font-weight="600" letter-spacing="1.2" fill="#a1a1a6">Local File Triage</text>
   </g>

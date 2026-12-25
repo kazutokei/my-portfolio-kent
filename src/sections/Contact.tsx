@@ -6,11 +6,6 @@ import {
   Check,
   ArrowUp,
   ArrowUpRight,
-  Github,
-  Facebook,
-  Instagram,
-  Award,
-  MessageCircle,
 } from 'lucide-react';
 import {
   CornerFrame,
@@ -18,18 +13,8 @@ import {
   SectionHeader,
 } from '../components/EditorialPrimitives';
 import CircularGallery from '../components/bits/CircularGallery';
-import { milestonesData } from '../data/portfolioData';
-
-const resolveUrl = (url: string) =>
-  url.startsWith('/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
-
-const SOCIAL_LINKS = [
-  { name: 'GitHub', url: 'https://github.com/kazutokei', icon: Github },
-  { name: 'WhatsApp', url: 'https://wa.me/qr/J64AU4ZTQBA2N1', icon: MessageCircle },
-  { name: 'Facebook', url: 'https://www.facebook.com/kent.johnn.79', icon: Facebook },
-  { name: 'Instagram', url: 'https://www.instagram.com/e.knnt/', icon: Instagram },
-  { name: 'ORCID iD', url: 'https://orcid.org/0009-0007-8788-664X', icon: Award },
-];
+import { milestonesData, socialLinks } from '../data/portfolioData';
+import { resolveUrl } from '../lib/utils';
 
 interface ContactProps {
   onNavigate?: (href: string) => void;
@@ -219,19 +204,20 @@ const Contact: React.FC<ContactProps> = ({ onNavigate }) => {
                       Direct channels
                     </p>
                     <div className="grid grid-cols-2 gap-2">
-                      {SOCIAL_LINKS.map((social) => {
+                      {socialLinks.map((social) => {
                         const Icon = social.icon;
+                        const label = social.label ?? social.name;
                         return (
                           <a
                             key={social.name}
-                            href={social.url}
+                            href={social.href}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-[8px] bg-white border border-[rgba(17,17,17,0.08)] text-[13.5px] font-medium text-[#111111] hover:border-[#047857]/40 hover:text-[#047857] transition-colors duration-150"
                           >
                             <span className="inline-flex items-center gap-2 min-w-0">
                               <Icon className="w-4 h-4 stroke-[1.5] text-[#525252] group-hover:text-[#047857] shrink-0 transition-colors" />
-                              <span className="truncate">{social.name}</span>
+                              <span className="truncate">{label}</span>
                             </span>
                             <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.5] text-[#737373] group-hover:text-[#047857] shrink-0 transition-colors" />
                           </a>

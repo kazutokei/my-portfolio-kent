@@ -12,11 +12,7 @@ import {
   Reveal,
   SectionHeader,
 } from '../components/EditorialPrimitives';
-
-const resolveUrl = (url?: string) => {
-  if (!url) return '';
-  return url.startsWith('/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
-};
+import { resolveUrl } from '../lib/utils';
 
 const TechStack: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -173,28 +169,32 @@ const TechStack: React.FC = () => {
                           const level = item.level;
                           const isPrimary = level === 'primary';
 
+                          const iconBox = (
+                            <div
+                              onContextMenu={(e) => e.preventDefault()}
+                              className="w-8 h-8 rounded-[6px] bg-white border border-[rgba(17,17,17,0.06)] flex items-center justify-center shrink-0 p-1.5 select-none"
+                            >
+                              {iconUrl ? (
+                                <img
+                                  src={resolveUrl(iconUrl)}
+                                  alt={item.name}
+                                  draggable={false}
+                                  className="pointer-events-none w-full h-full object-contain"
+                                  loading="lazy"
+                                />
+                              ) : LucideIcon ? (
+                                <LucideIcon className="w-4 h-4 text-[#047857]" />
+                              ) : null}
+                            </div>
+                          );
+
                           return level ? (
                             <div
                               key={item.name}
                               className="flex flex-col gap-2.5 p-3.5 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] hover:border-[#047857]/40 transition-colors duration-150"
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <div
-                                  onContextMenu={(e) => e.preventDefault()}
-                                  className="w-8 h-8 rounded-[6px] bg-white border border-[rgba(17,17,17,0.06)] flex items-center justify-center shrink-0 p-1.5 select-none"
-                                >
-                                  {iconUrl ? (
-                                    <img
-                                      src={resolveUrl(iconUrl)}
-                                      alt={item.name}
-                                      draggable={false}
-                                      className="pointer-events-none w-full h-full object-contain"
-                                      loading="lazy"
-                                    />
-                                  ) : LucideIcon ? (
-                                    <LucideIcon className="w-4 h-4 text-[#047857]" />
-                                  ) : null}
-                                </div>
+                                {iconBox}
                                 <div className="flex flex-col min-w-0">
                                   <span className="text-[13px] font-medium text-[#111111] leading-snug truncate">
                                     {item.name}
@@ -227,22 +227,7 @@ const TechStack: React.FC = () => {
                               key={item.name}
                               className="flex items-center gap-3 p-3.5 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] hover:border-[#047857]/40 transition-colors duration-150"
                             >
-                              <div
-                                onContextMenu={(e) => e.preventDefault()}
-                                className="w-8 h-8 rounded-[6px] bg-white border border-[rgba(17,17,17,0.06)] flex items-center justify-center shrink-0 p-1.5 select-none"
-                              >
-                                {iconUrl ? (
-                                  <img
-                                    src={resolveUrl(iconUrl)}
-                                    alt={item.name}
-                                    draggable={false}
-                                    className="pointer-events-none w-full h-full object-contain"
-                                    loading="lazy"
-                                  />
-                                ) : LucideIcon ? (
-                                  <LucideIcon className="w-4 h-4 text-[#047857]" />
-                                ) : null}
-                              </div>
+                              {iconBox}
                               <span className="text-[13px] font-medium text-[#111111] leading-snug">
                                 {item.name}
                               </span>

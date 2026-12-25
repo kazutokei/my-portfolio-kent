@@ -1,5 +1,5 @@
 import { 
-  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, Brain, FileText, Kanban, Target, Eye, Clock, MessageCircle 
+  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, Brain, FileText, Kanban, Target, Eye, Clock, MessageCircle, Github, Facebook, Instagram, Award 
 } from 'lucide-react';
 
 
@@ -344,6 +344,21 @@ export interface TechStackCategory {
   items: TechStackItem[];
 }
 
+export interface SocialLink {
+  name: string;
+  label?: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+export const socialLinks: SocialLink[] = [
+  { name: 'GitHub', href: 'https://github.com/kazutokei', icon: Github },
+  { name: 'WhatsApp', href: 'https://wa.me/qr/J64AU4ZTQBA2N1', icon: MessageCircle },
+  { name: 'Facebook', href: 'https://www.facebook.com/kent.johnn.79', icon: Facebook },
+  { name: 'Instagram', href: 'https://www.instagram.com/e.knnt/', icon: Instagram },
+  { name: 'ORCID', label: 'ORCID iD', href: 'https://orcid.org/0009-0007-8788-664X', icon: Award },
+];
+
 export const techStackData: TechStackCategory[] = [
   {
     title: 'Languages',
@@ -443,46 +458,18 @@ export const techStackData: TechStackCategory[] = [
 // To update or swap any photo: drop images into `public/milestones/` and update the entries below.
 export const milestonesData: MilestoneItem[] = [
   {
-    image: '/milestones/cs-research-bootcamp-2024-pitch.webp',
-    text: 'CS Research Bootcamp ’24',
-    description: 'Presenting a paper as a 2024 bootcamp participant, a year before returning as a speaker.',
-    alt: 'Kent presenting during the 2024 CS Research Bootcamp',
-    aspect: 1024 / 682,
-  },
-  {
-    image: '/milestones/cs-research-bootcamp-2024-cert.webp',
-    text: 'CS Research Bootcamp ’24 · Completion',
-    description: 'Completing the 2024 CS Research Bootcamp with fellow Computer Science participants.',
-    alt: 'CS Research Bootcamp 2024 participants holding certificates of completion',
-    aspect: 1,
-  },
-  {
-    image: '/milestones/bioshed-world-ip-day-2024.webp',
-    text: 'BioShed · World IP Day ’24',
-    description: 'Showcasing BioShed in the Industrial Design Exhibit during World Intellectual Property Day 2024.',
-    alt: 'Certificate of Participation for BioShed in the Industrial Design Exhibit at World Intellectual Property Day Celebration 2024',
+    image: '/milestones/internship-team.webp',
+    text: 'Internship Team & Supervisors',
+    description: 'With fellow interns and our supervisors during our internship.',
+    alt: 'Internship group photo with fellow interns and supervisors',
     aspect: 1024 / 576,
   },
   {
-    image: '/milestones/cs3-24-25-admin.webp',
-    text: 'CS³ ’24–’25 Officers',
-    description: 'The 2024–2025 Computer Science Student Society officers I served with during our term.',
-    alt: 'Group photo of CS³ 2024-2025 officers at USTP CDO',
-    aspect: 1024 / 682,
-  },
-  {
-    image: '/milestones/cs3-tech-talk.webp',
-    text: 'CS Tech Talk · Project Head',
-    description: 'Spearheading CS Tech Talk as Project Head during my term as CS³ VP External.',
-    alt: 'CS Tech Talk wrap-up group photo with speaker and faculty',
+    image: '/milestones/cs-research-bootcamp-2025-speaker.webp',
+    text: 'CS Research Bootcamp ’25 · Speaker',
+    description: 'Returning to the CS Research Bootcamp in 2025 as a speaker to teach fellow students.',
+    alt: 'CS Research Bootcamp 2025 concluding group photo',
     aspect: 1,
-  },
-  {
-    image: '/milestones/software-engineering-booth.webp',
-    text: 'Software Engineering Booth',
-    description: 'Presenting our Freedcamp project management tool booth for Software Engineering.',
-    alt: 'Team at the Freedcamp Software Engineering booth',
-    aspect: 768 / 1024,
   },
   {
     image: '/milestones/irequest-presentation.webp',
@@ -499,25 +486,18 @@ export const milestonesData: MilestoneItem[] = [
     aspect: 1024 / 897,
   },
   {
-    image: '/milestones/perform-school-gym.webp',
-    text: 'Performing at the School Gym',
-    description: 'A personal milestone performing live at the campus gym, pursuing music beyond code and academics.',
-    alt: 'Kent performing live with a band at the university gymnasium',
-    aspect: 1024 / 576,
-  },
-  {
-    image: '/milestones/cs-research-bootcamp-2025-speaker.webp',
-    text: 'CS Research Bootcamp ’25 · Speaker',
-    description: 'Returning to the CS Research Bootcamp in 2025 as a speaker to teach fellow students.',
-    alt: 'CS Research Bootcamp 2025 concluding group photo',
+    image: '/milestones/cs3-tech-talk.webp',
+    text: 'CS Tech Talk · Project Head',
+    description: 'Spearheading CS Tech Talk as Project Head during my term as CS³ VP External.',
+    alt: 'CS Tech Talk wrap-up group photo with speaker and faculty',
     aspect: 1,
   },
   {
-    image: '/milestones/usg-project-lingap.webp',
-    text: 'USG · Project Lingap',
-    description: 'Joining USG’s Project Lingap outreach program to extend care and support to communities beyond the city.',
-    alt: 'USG Project Lingap outreach group photo at an elementary school community',
-    aspect: 1024 / 682,
+    image: '/milestones/bioshed-world-ip-day-2024.webp',
+    text: 'BioShed · World IP Day ’24',
+    description: 'Showcasing BioShed in the Industrial Design Exhibit during World Intellectual Property Day 2024.',
+    alt: 'Certificate of Participation for BioShed in the Industrial Design Exhibit at World Intellectual Property Day Celebration 2024',
+    aspect: 1024 / 576,
   },
   {
     image: '/milestones/usg-25-26-kahamili.webp',
@@ -527,10 +507,24 @@ export const milestonesData: MilestoneItem[] = [
     aspect: 1024 / 504,
   },
   {
-    image: '/milestones/internship-team.webp',
-    text: 'Internship Team & Supervisors',
-    description: 'With fellow interns and our supervisors during our internship.',
-    alt: 'Internship group photo with fellow interns and supervisors',
+    image: '/milestones/usg-project-lingap.webp',
+    text: 'USG · Project Lingap',
+    description: 'Joining USG’s Project Lingap outreach program to extend care and support to communities beyond the city.',
+    alt: 'USG Project Lingap outreach group photo at an elementary school community',
+    aspect: 1024 / 682,
+  },
+  {
+    image: '/milestones/cs-research-bootcamp-2024-pitch.webp',
+    text: 'CS Research Bootcamp ’24',
+    description: 'Presenting a paper as a 2024 bootcamp participant, a year before returning as a speaker.',
+    alt: 'Kent presenting during the 2024 CS Research Bootcamp',
+    aspect: 1024 / 682,
+  },
+  {
+    image: '/milestones/perform-school-gym.webp',
+    text: 'Performing at the School Gym',
+    description: 'A personal milestone performing live at the campus gym, pursuing music beyond code and academics.',
+    alt: 'Kent performing live with a band at the university gymnasium',
     aspect: 1024 / 576,
   },
 ];
