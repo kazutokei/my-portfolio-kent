@@ -20,6 +20,7 @@ export interface Project {
   imageUrl: string;
   thumbnailUrl?: string;
   wideBanner?: boolean;
+  vertical?: boolean;
   tags: string[];
   link?: string;
   features?: string[];
@@ -292,12 +293,42 @@ export const codeAndVideoProjects: Project[] = [
     liveStatus: 'Live',
   },
   {
+    id: 10,
+    type: 'video',
+    vertical: true,
+    title: 'Sift — Product Launch Promo',
+    description: 'A kinetic motion-graphics promo illustrating Sift’s one-keystroke file triage workflow, built with custom UI animation and sound design.',
+    imageUrl: '/sift-promo_thumbnail.webp',
+    tags: ['Motion Graphics', 'Product Promo'],
+    youtubeId: 'n2R2Vn3RY0o'
+  },
+  {
+    id: 11,
+    type: 'video',
+    vertical: true,
+    title: 'LD Dagulos Cold Spring — Scrapbook Reel',
+    description: 'A 60-second mixed-media scrapbook reel featuring animated map transitions, collage layouts, kinetic typography, and sound design.',
+    imageUrl: '/dagulos-2026_thumbnail.webp',
+    tags: ['Motion Graphics', 'Mixed Media'],
+    youtubeId: 'oZkQQr-Zp1Q'
+  },
+  {
+    id: 12,
+    type: 'video',
+    vertical: true,
+    title: 'LD Dagulos Cold Spring — Visual Recap',
+    description: 'A calm, atmospheric outing recap blending handheld footage with subtle motion graphics and paced editing.',
+    imageUrl: '/dagulos-2025_thumbnail.webp',
+    tags: ['Visual Storytelling', 'Video Editing'],
+    youtubeId: 'I2eMQeGicq4'
+  },
+  {
     id: 8,
     type: 'video',
     title: 'Procedures for Disciplinary Actions in Cheating',
     description: 'An informative educational video detailing the procedures and disciplinary actions regarding academic dishonesty.',
     imageUrl: '/section5_thumbnail.webp',
-    tags: ['CapCut', 'Video Editing'],
+    tags: ['Educational', 'Video Editing'],
     youtubeId: 'VFzxXJYlf3k'
   },
   {
@@ -306,7 +337,7 @@ export const codeAndVideoProjects: Project[] = [
     title: 'Dialogue as a Way of Life',
     description: 'A short film exploring the philosophy and practice of dialogue in everyday life.',
     imageUrl: '/dialogue_thumbnail.webp',
-    tags: ['Cinematography', 'Premiere Pro'],
+    tags: ['Cinematography', 'Short Film'],
     youtubeId: 'ynf1EWwnFRY'
   }
 ];

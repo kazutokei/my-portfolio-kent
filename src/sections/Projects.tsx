@@ -191,7 +191,11 @@ const getDriftPreset = (width: number): DriftPreset => {
 const Projects: React.FC = () => {
   const [activeTab, setActiveTab] = useState<WorkTab>('software');
   const [selectedGraphic, setSelectedGraphic] = useState<Project | null>(null);
-  const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  const [activeVideo, setActiveVideo] = useState<{
+    youtubeId: string;
+    title: string;
+    vertical?: boolean;
+  } | null>(null);
   const [driftPreset, setDriftPreset] = useState<DriftPreset>(() =>
     getDriftPreset(typeof window !== 'undefined' ? window.innerWidth : 1280)
   );
@@ -388,7 +392,13 @@ const Projects: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          if (project.youtubeId) setActiveVideo(project.youtubeId);
+                          if (project.youtubeId) {
+                            setActiveVideo({
+                              youtubeId: project.youtubeId,
+                              title: project.title,
+                              vertical: project.vertical,
+                            });
+                          }
                         }}
                         className="relative w-full aspect-video rounded-[10px] overflow-hidden bg-[#F4F4F5] mb-5 block cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
                       >
@@ -405,7 +415,7 @@ const Projects: React.FC = () => {
                       </button>
 
                       <span className="font-mono text-xs text-[#737373] tabular-nums block mb-2 px-1">
-                        {String(idx + 1).padStart(2, '0')} / Video
+                        {String(idx + 1).padStart(2, '0')} / {project.vertical ? 'Reel' : 'Video'}
                       </span>
                       <h3 className="text-lg font-medium text-[#111111] leading-snug mb-2 px-1">
                         {project.title}
@@ -429,7 +439,13 @@ const Projects: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          if (project.youtubeId) setActiveVideo(project.youtubeId);
+                          if (project.youtubeId) {
+                            setActiveVideo({
+                              youtubeId: project.youtubeId,
+                              title: project.title,
+                              vertical: project.vertical,
+                            });
+                          }
                         }}
                         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#047857] hover:text-[#065F46] cursor-pointer"
                       >
@@ -513,7 +529,9 @@ const Projects: React.FC = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl bg-white rounded-[16px] p-3 shadow-[0_24px_64px_rgba(0,0,0,0.28)]"
+              className={`relative w-full ${
+                activeVideo.vertical ? 'max-w-[min(92vw,390px)]' : 'max-w-4xl'
+              } bg-white rounded-[16px] p-3 shadow-[0_24px_64px_rgba(0,0,0,0.28)]`}
             >
               <div className="flex justify-end pb-2">
                 <button
@@ -525,12 +543,16 @@ const Projects: React.FC = () => {
                   <X className="w-4 h-4 stroke-[1.5]" />
                 </button>
               </div>
-              <div className="relative aspect-video w-full rounded-[8px] overflow-hidden bg-black">
+              <div
+                className={`relative w-full ${
+                  activeVideo.vertical ? 'aspect-[9/16] max-h-[82vh]' : 'aspect-video'
+                } rounded-[8px] overflow-hidden bg-black`}
+              >
                 <iframe
                   width="100%"
                   height="100%"
-                  src={`https://www.youtube.com/embed/${activeVideo}?autoplay=1&rel=0&modestbranding=1`}
-                  title="YouTube video player"
+                  src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+                  title={activeVideo.title}
                   frameBorder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
