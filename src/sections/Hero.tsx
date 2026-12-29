@@ -1,15 +1,9 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { CornerFrame, EASE_EDITORIAL } from '../components/EditorialPrimitives';
+import { CornerFrame } from '../components/EditorialPrimitives';
+import HeroLoop from '../components/HeroLoop';
+import PortraitSelect from '../components/PortraitSelect';
 import { socialLinks } from '../data/portfolioData';
-
-const STATS = [
-  { value: '2+', label: 'Years experience' },
-  { value: '6+', label: 'Software projects' },
-  { value: '100+', label: 'Design works' },
-  { value: '2+', label: 'Client systems' },
-];
 
 interface HeroProps {
   onNavigate?: (href: string) => void;
@@ -29,54 +23,45 @@ const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
       className="relative w-full min-h-[calc(100vh-16px)] flex flex-col justify-between pt-20 md:pt-24 pb-6 px-6"
     >
       <div className="max-w-6xl w-full mx-auto flex-1 flex items-center py-4 md:py-6">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+        <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 lg:gap-12 items-center">
           {/* Left column — Editorial intro */}
-          <div className="lg:col-span-7 flex flex-col items-start">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-              className="inline-flex items-center gap-2.5 font-mono text-xs text-[#525252] mb-6"
+          <div className="md:col-span-7 flex flex-col items-start">
+            <div
+              className="animate-hero-in flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap font-mono text-xs text-[#525252] mb-6"
             >
               <span className="w-2 h-2 rounded-full bg-[#047857]" aria-hidden="true" />
               <span>Cagayan de Oro, Philippines</span>
               <span className="text-[#737373]" aria-hidden="true">/</span>
               <span className="text-[#047857]">Available for work</span>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.06, ease: EASE_EDITORIAL }}
-              className="text-[40px] sm:text-[56px] lg:text-[68px] font-medium text-[#111111] leading-[1.03] tracking-[-0.03em] mb-5"
+            <h1
+              data-hero-name
+              style={{ animationDelay: '0.06s' }}
+              className="animate-hero-in text-[40px] sm:text-[56px] md:text-[48px] lg:text-[68px] font-medium text-[#111111] leading-[1.03] tracking-[-0.03em] mb-5"
             >
               Kent John Chavo
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.12, ease: EASE_EDITORIAL }}
-              className="text-lg sm:text-xl text-[#525252] leading-[1.45] max-w-xl mb-4"
+            <p
+              style={{ animationDelay: '0.12s' }}
+              className="animate-hero-in text-xl sm:text-2xl md:text-xl lg:text-2xl text-[#525252] leading-[1.4] max-w-lg mb-4"
             >
-              Computer Science undergraduate bridging full-stack development and visual design.
-            </motion.p>
+              I'm a Computer Science student who builds software and designs how it looks.
+            </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: EASE_EDITORIAL }}
-              className="text-[15px] text-[#737373] leading-[1.65] max-w-lg mb-8"
+            <p
+              style={{ animationDelay: '0.16s' }}
+              className="animate-hero-in text-[15px] lg:text-base text-[#666666] leading-[1.65] max-w-lg mb-8"
             >
-              I build dependable web and desktop applications alongside brand systems and video work, balancing clear architecture with practical execution.
-            </motion.p>
+              I enjoy making things that people find useful, from the first idea to the finished product. Outside of code, I also do graphic design and video editing.
+            </p>
 
             {/* Primary + Secondary CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2, ease: EASE_EDITORIAL }}
-              className="flex flex-wrap items-center gap-3 mb-8"
+            <div
+              data-hero-actions
+              style={{ animationDelay: '0.2s' }}
+              className="animate-hero-in flex flex-wrap items-center gap-3 mb-8"
             >
               <a
                 href="#contact"
@@ -95,14 +80,12 @@ const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
                 View resume
                 <ArrowUpRight className="w-4 h-4 stroke-[1.5] text-[#525252]" />
               </a>
-            </motion.div>
+            </div>
 
             {/* Minimal social icons */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.26, ease: EASE_EDITORIAL }}
-              className="flex items-center gap-2"
+            <div
+              style={{ animationDelay: '0.26s' }}
+              className="animate-hero-in flex items-center gap-2"
             >
               {socialLinks.map((social) => (
                 <a
@@ -117,56 +100,42 @@ const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
                   <social.icon className="w-4 h-4 stroke-[1.5]" />
                 </a>
               ))}
-            </motion.div>
+            </div>
           </div>
 
           {/* Right column — Framed editorial portrait */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.14, ease: EASE_EDITORIAL }}
-            className="lg:col-span-5 flex justify-center lg:justify-end"
+          <div
+            style={{ animationDelay: '0.14s' }}
+            className="animate-hero-in md:col-span-5 flex justify-center md:justify-end"
           >
             <CornerFrame className="w-full max-w-[380px] bg-white border border-[rgba(17,17,17,0.08)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.04)]">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-[#F4F4F5] bg-architectural-grid">
-                <img
-                  src={`${import.meta.env.BASE_URL}me.webp`}
-                  alt="Kent John Chavo"
-                  className="w-full h-full object-cover object-center scale-[1.55] origin-[50%_54%]"
-                />
+              <div data-portrait className="relative">
+                <div className="aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-[#F4F4F5] bg-architectural-grid">
+                  <img
+                    src={`${import.meta.env.BASE_URL}me.webp`}
+                    alt="Kent John Chavo"
+                    className="w-full h-full object-cover object-center scale-[1.55] origin-[50%_54%]"
+                  />
+                </div>
+                <PortraitSelect />
               </div>
               <div className="mt-3 pt-3 border-t border-[rgba(17,17,17,0.08)] flex items-center justify-between gap-2 px-1">
-                <div>
-                  <p className="text-[13px] font-medium text-[#111111]">Full-Stack & Visual Design</p>
-                  <p className="text-[12px] text-[#737373]">BS Computer Science</p>
-                </div>
+                <p className="text-[13px] font-medium text-[#111111]">BS Computer Science</p>
                 <span className="font-mono text-[11px] text-[#047857] bg-[#ECFDF5] px-2.5 py-1 rounded-[6px] tabular-nums">
                   USTP CDO
                 </span>
               </div>
             </CornerFrame>
-          </motion.div>
+          </div>
         </div>
       </div>
 
-      {/* Bottom 4-column hairline stats strip */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.28, ease: EASE_EDITORIAL }}
-        className="max-w-6xl w-full mx-auto mt-4"
+      <div
+        style={{ animationDelay: '0.28s' }}
+        className="animate-hero-in mt-4"
       >
-        <div className="grid grid-cols-2 md:grid-cols-4 border-y border-[rgba(17,17,17,0.08)] divide-y md:divide-y-0 md:divide-x divide-[rgba(17,17,17,0.08)]">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="py-5 px-4 md:px-6 flex flex-col gap-1">
-              <span className="font-mono text-2xl sm:text-3xl font-medium text-[#111111] tabular-nums tracking-[-0.02em]">
-                {stat.value}
-              </span>
-              <span className="text-[13px] text-[#737373]">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </motion.div>
+        <HeroLoop />
+      </div>
     </section>
   );
 };

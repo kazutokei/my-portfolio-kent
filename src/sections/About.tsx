@@ -1,15 +1,23 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { certificatesData } from '../data/portfolioData';
+import CircularGallery from '../components/bits/CircularGallery';
+import { certificatesData, milestonesData } from '../data/portfolioData';
 import { Reveal, SectionHeader } from '../components/EditorialPrimitives';
 import { resolveUrl } from '../lib/utils';
 
 const BIO_PARAGRAPHS = [
-  'I am Kent, a Computer Science undergraduate and aspiring Full-Stack Developer from Cagayan de Oro. With a background in graphic design and organizational branding, I build real-world software that pairs dependable backend logic with clear, responsive interfaces.',
-  'My current academic focus centers on artificial intelligence, particularly deep learning and machine learning within computer vision.',
-  'Beyond code, my design background helps me approach problems with both visual clarity and practical restraint—balancing deadlines, scope, and resources without sacrificing craft.',
+  "I'm Kent, a Computer Science student from Cagayan de Oro City. I develop software solutions, and I also do graphic design and video editing.",
+  "Research is a big part of how I work and who I am. I like to understand something well before I start making it. In my studies, I focus on artificial intelligence, particularly deep learning for computer vision.",
+  "Leadership and serving others were once things I only wanted to try so I could step out of my shell. They are now an integral part of my life.",
+  "Outside of tech, I enjoy the performing arts, especially singing and dancing. I have performed in front of crowds and have also tried busking. I like gaming and learning about languages as well.",
 ];
+
+const GALLERY_ITEMS = milestonesData.map((item) => ({ ...item, image: resolveUrl(item.image) }));
+
+const prefersSavedData = () =>
+  typeof navigator !== 'undefined' &&
+  Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
 const ALL_WORDS = BIO_PARAGRAPHS.flatMap((para, paraIndex) =>
   para.split(' ').map((word) => ({ word, paraIndex }))
@@ -48,152 +56,92 @@ const EDUCATION = [
   {
     degree: 'Bachelor of Science in Computer Science',
     school: 'University of Science and Technology of Southern Philippines',
-    meta: 'Tertiary · Cagayan de Oro Campus',
     period: '2023 – Present',
     logo: `${import.meta.env.BASE_URL}ustp.webp`,
     current: true,
   },
   {
-    degree: 'Science, Technology, Engineering, and Mathematics',
+    degree: 'STEM, Senior High School',
     school: 'Liceo de Cagayan University',
-    meta: 'Senior High School · Main Campus',
     period: '2021 – 2023',
     logo: `${import.meta.env.BASE_URL}ldcu.webp`,
     current: false,
   },
 ];
 
+/** The same greeting in each language, with its language code for screen readers. */
 const LANGUAGES = [
-  { name: 'English', level: 'Fluent' },
-  { name: 'Filipino', level: 'Fluent' },
-  { name: 'Cebuano', level: 'Native' },
-  { name: 'Japanese', level: 'Learning' },
+  { name: 'Bisaya', code: 'ceb', level: 'Native', greeting: 'Nalipay ko nga nagkaila ta.' },
+  { name: 'Filipino', code: 'fil', level: 'Fluent', greeting: 'Ikinagagalak kitang makilala.' },
+  { name: 'English', code: 'en', level: 'Fluent', greeting: 'Nice to meet you.' },
 ];
 
-const AFFILIATIONS = [
+const ORGS = {
+  fourH: { name: '4H Club', logo: '4h-logo.webp' },
+  usg: { name: 'University Student Government', logo: 'usg_logo.avif' },
+  cs3: { name: 'Computer Science Student Society', logo: 'cs3_logo.avif' },
+  gdg: { name: 'Google Developer Groups (GDG) on Campus', logo: 'gdgocustp_logo.avif' },
+  scitc: { name: 'Student Council of Information Technology and Computing', logo: 'scitc_logo.avif' },
+  unyon: { name: 'Unyon Mindanao Office', logo: 'unyon_logo.avif' },
+  robogals: { name: 'Robogals, CDO Chapter', logo: 'robogals_logo.avif' },
+};
+
+interface Role {
+  org: keyof typeof ORGS;
+  title: string;
+}
+
+/** Every role, by school year, newest first. */
+const ROLES_BY_YEAR: { year: string; current?: boolean; roles: Role[] }[] = [
   {
-    org: '4H Club',
-    chapter: 'USTP CDO',
-    logo: `${import.meta.env.BASE_URL}4h-logo.webp`,
-    fallbackLabel: '4H',
+    year: '2026 – Present',
+    current: true,
+    roles: [{ org: 'fourH', title: 'Layout Artist, Layout & Design Sector, Department of Creatives' }],
+  },
+  {
+    year: '2025 – 2026',
     roles: [
-      {
-        title: 'Layout Artist, Layout & Design Sector, Department of Creatives',
-        date: 'July 2026 – Present',
-        active: true,
-      },
+      { org: 'usg', title: 'Deputy Director, Office of the Creatives & Documentation' },
+      { org: 'cs3', title: 'Associate Electoral Commissioner' },
+      { org: 'gdg', title: 'Member' },
     ],
   },
   {
-    org: 'University Student Government',
-    chapter: 'USTP CDO',
-    logo: `${import.meta.env.BASE_URL}usg_logo.avif`,
+    year: '2024 – 2025',
     roles: [
-      {
-        title: 'Deputy Director, Office of the Creatives & Documentation',
-        date: 'July 2025 – July 2026',
-        active: false,
-      },
-      {
-        title: 'Staff, Office of the Vice President',
-        date: 'July 2024 – July 2025',
-        active: false,
-      },
+      { org: 'cs3', title: 'Vice President - External' },
+      { org: 'usg', title: 'Staff, Office of the Vice President' },
+      { org: 'unyon', title: 'Creatives and Technical Staff' },
     ],
   },
   {
-    org: 'Computer Science Student Society',
-    chapter: 'USTP CDO',
-    logo: `${import.meta.env.BASE_URL}cs3_logo.avif`,
+    year: '2023 – 2024',
     roles: [
-      {
-        title: 'Associate Electoral Commissioner',
-        date: 'July 2025 – July 2026',
-        active: false,
-      },
-      {
-        title: 'Vice President - External',
-        date: 'July 2024 – July 2025',
-        active: false,
-      },
-      {
-        title: 'Graphic Designer, Creatives Team',
-        date: 'July 2023 – July 2024',
-        active: false,
-      },
-    ],
-  },
-  {
-    org: 'Google Developer Groups (GDG) on Campus',
-    chapter: 'USTP CDO',
-    logo: `${import.meta.env.BASE_URL}gdgocustp_logo.avif`,
-    roles: [
-      {
-        title: 'Member',
-        date: 'July 2025 – July 2026',
-        active: false,
-      },
-      {
-        title: 'CS Ambassador, Technology Department',
-        date: 'Aug 2023 – July 2024',
-        active: false,
-      },
-    ],
-  },
-  {
-    org: 'Student Council of IT and Computing',
-    chapter: 'USTP CDO',
-    logo: `${import.meta.env.BASE_URL}scitc_logo.avif`,
-    roles: [
-      {
-        title: 'Graphic Designer, Department of Communications',
-        date: 'Aug 2023 – July 2024',
-        active: false,
-      },
-    ],
-  },
-  {
-    org: 'Unyon Mindanao Office',
-    chapter: 'USTP CDO Chapter',
-    logo: `${import.meta.env.BASE_URL}unyon_logo.avif`,
-    roles: [
-      {
-        title: 'Creatives and Technical Staff',
-        date: 'Jan 2025 – July 2025',
-        active: false,
-      },
-    ],
-  },
-  {
-    org: 'Robogals',
-    chapter: 'CDO Chapter',
-    logo: `${import.meta.env.BASE_URL}robogals_logo.avif`,
-    roles: [
-      {
-        title: 'Socials Committee',
-        date: 'July 2023 – July 2024',
-        active: false,
-      },
+      { org: 'cs3', title: 'Graphic Designer, Creatives Team' },
+      { org: 'gdg', title: 'CS Ambassador, Technology Department' },
+      { org: 'scitc', title: 'Graphic Designer, Department of Communications' },
+      { org: 'robogals', title: 'Socials Committee' },
     ],
   },
 ];
 
 const About: React.FC = () => {
   const bioRef = useRef<HTMLDivElement>(null);
+  const [saveData] = useState(prefersSavedData);
   const { scrollYProgress } = useScroll({
     target: bioRef,
     offset: ['start 85%', 'end 58%'],
   });
 
   return (
-    <section id="about" className="relative py-20 md:py-28 px-6 border-t border-[rgba(17,17,17,0.08)]">
+    <section id="about" className="relative overflow-x-clip py-20 md:py-28 px-6 border-t border-[rgba(17,17,17,0.08)]">
       <div className="max-w-6xl mx-auto">
         <Reveal>
-          <SectionHeader index="03" subtitle="Background" title="About me" />
+          <SectionHeader title="About me" />
         </Reveal>
 
         {/* Scroll-linked editorial bio statement */}
-        <div ref={bioRef} className="relative max-w-4xl space-y-6 mb-20 md:mb-24">
+        <div ref={bioRef} className="relative max-w-4xl space-y-6 mb-16 md:mb-20">
           {BIO_PARAGRAPHS.map((_, pIdx) => {
             const { start, count } = PARA_RANGES[pIdx];
             return (
@@ -220,159 +168,160 @@ const About: React.FC = () => {
           })}
         </div>
 
-        {/* Two-column Swiss editorial split: Education | Certifications & Languages */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 mb-20">
-          {/* Left: Education */}
-          <Reveal className="lg:col-span-7">
-            <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)] mb-6">
+        {/* Photos beside the story */}
+        <div id="moments" className="mb-20 md:mb-24">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pb-3 border-b border-[rgba(17,17,17,0.08)] mb-6">
+            <h3 className="font-mono text-xs text-[#737373]">Moments</h3>
+            <span className="font-mono text-[11px] text-[#737373]">
+              Drag to explore · Click any photo to expand
+            </span>
+          </div>
+          <div
+            onContextMenu={(e) => e.preventDefault()}
+            className="relative -mx-6 sm:mx-0 h-[470px] sm:h-[540px] md:h-[600px]"
+          >
+            <CircularGallery
+              items={GALLERY_ITEMS}
+              bend={2.0}
+              textColor="#111111"
+              borderRadius={0.06}
+              font='500 20px "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif'
+              scrollSpeed={2}
+              scrollEase={0.06}
+              itemSize={0.94}
+              itemAspect={1.18}
+              gap={0.24}
+              wave={0.85}
+              fadeEdges={0.18}
+              shadow={0.35}
+              showTitles={true}
+              autoScroll={saveData ? 0 : 0.35}
+              openOnClick={true}
+            />
+          </div>
+        </div>
+
+        {/* The same greeting in every language spoken */}
+        <Reveal className="mb-16 md:mb-20">
+          <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)] mb-6">
+            Languages
+          </h3>
+          <ul data-greetings className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8 lg:gap-14">
+            {LANGUAGES.map((lang) => (
+              <li key={lang.name} className="flex flex-col justify-between gap-3 md:gap-5">
+                <p
+                  lang={lang.code}
+                  className="max-w-[12em] text-[28px] lg:text-[34px] font-medium leading-[1.15] tracking-[-0.025em] text-[#111111] text-balance"
+                >
+                  {lang.greeting}
+                </p>
+                <p className="text-[14px] text-[#737373]">
+                  <span className="font-medium text-[#047857]">{lang.name}</span> · {lang.level}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-8 lg:gap-14 mb-20">
+          <Reveal>
+            <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)]">
               Education
             </h3>
-            <div className="divide-y divide-[rgba(17,17,17,0.08)]">
+            <div data-list className="divide-y divide-[rgba(17,17,17,0.08)]">
               {EDUCATION.map((item) => (
-                <div key={item.degree} className="py-6 first:pt-0 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-[10px] bg-white border border-[rgba(17,17,17,0.08)] p-1.5 shrink-0 flex items-center justify-center">
-                      <img
-                        src={item.logo}
-                        alt={item.school}
-                        className="w-full h-full object-contain"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-[16px] font-medium text-[#111111] leading-snug">
-                        {item.degree}
-                      </h4>
-                      <p className="text-[14px] text-[#525252] mt-1">{item.school}</p>
-                      <p className="text-[12px] text-[#737373] mt-1">{item.meta}</p>
-                    </div>
+                <div key={item.degree} className="py-5 flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-[10px] bg-white border border-[rgba(17,17,17,0.08)] p-1.5 shrink-0 flex items-center justify-center">
+                    <img
+                      src={item.logo}
+                      alt=""
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
                   </div>
-                  <span
-                    className={`font-mono text-xs tabular-nums shrink-0 self-start px-2.5 py-1 rounded-[6px] ${
-                      item.current
-                        ? 'bg-[#ECFDF5] text-[#047857]'
-                        : 'bg-[#F4F4F5] text-[#525252]'
-                    }`}
-                  >
-                    {item.period}
-                  </span>
+                  <div>
+                    <h4 className="text-[16px] font-medium text-[#111111] leading-snug">{item.degree}</h4>
+                    <p className="text-[14px] text-[#525252] mt-1">{item.school}</p>
+                    <p className={`text-[13px] tabular-nums mt-1 ${item.current ? 'text-[#047857]' : 'text-[#737373]'}`}>
+                      {item.period}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
           </Reveal>
 
-          {/* Right: Certifications & Languages */}
-          <Reveal delay={0.08} className="lg:col-span-5 space-y-10">
-            <div>
-              <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)] mb-4">
-                Certifications
-              </h3>
-              <div className="divide-y divide-[rgba(17,17,17,0.08)]">
-                {certificatesData.map((cert) => (
-                  <a
-                    key={cert.id}
-                    href={resolveUrl(cert.pdfUrl || cert.imageUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group py-4 first:pt-2 flex items-start justify-between gap-4 transition-colors"
-                  >
-                    <div>
-                      <h4 className="text-[15px] font-medium text-[#111111] group-hover:text-[#047857] transition-colors leading-snug">
-                        {cert.title}
-                      </h4>
-                      <p className="text-[13px] text-[#737373] mt-1">{cert.issuer}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-                      <span className="font-mono text-xs text-[#737373] tabular-nums">
-                        {cert.date}
-                      </span>
-                      <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.5] text-[#737373] group-hover:text-[#047857] transition-colors" />
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)] mb-2">
-                Languages
-              </h3>
-              <div className="divide-y divide-[rgba(17,17,17,0.08)]">
-                {LANGUAGES.map((lang) => (
-                  <div
-                    key={lang.name}
-                    className="py-3 flex items-center justify-between text-[14px]"
-                  >
-                    <span className="font-medium text-[#111111]">{lang.name}</span>
-                    <span className="font-mono text-xs text-[#737373]">{lang.level}</span>
+          <Reveal delay={0.08}>
+            <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)]">
+              Certifications
+            </h3>
+            <div data-list className="divide-y divide-[rgba(17,17,17,0.08)]">
+              {certificatesData.map((cert) => (
+                <a
+                  key={cert.id}
+                  href={resolveUrl(cert.pdfUrl || cert.imageUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group py-5 flex items-start justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+                >
+                  <div>
+                    <h4 className="text-[16px] font-medium text-[#111111] group-hover:text-[#047857] transition-colors leading-snug">
+                      {cert.title}
+                    </h4>
+                    <p className="text-[14px] text-[#525252] mt-1">{cert.issuer}</p>
+                    <p className="text-[13px] text-[#737373] tabular-nums mt-1">{cert.date}</p>
                   </div>
-                ))}
-              </div>
+                  <ArrowUpRight className="w-4 h-4 mt-1 shrink-0 stroke-[1.5] text-[#737373] group-hover:text-[#047857] transition-colors" />
+                </a>
+              ))}
             </div>
           </Reveal>
         </div>
 
-        {/* Leadership & Affiliations — Clean Swiss grid */}
+        {/* Leadership, told by school year */}
         <Reveal>
-          <div>
-            <h3 className="font-mono text-xs text-[#737373] pb-3 border-b border-[rgba(17,17,17,0.08)] mb-6">
-              Leadership & affiliations
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {AFFILIATIONS.map((org) => (
-                <div
-                  key={org.org}
-                  className="bg-white border border-[rgba(17,17,17,0.08)] rounded-[12px] p-5 flex flex-col"
+          <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-[rgba(17,17,17,0.08)] font-mono text-xs text-[#737373]">
+            <h3>Leadership & affiliations</h3>
+            <span>USTP CDO</span>
+          </div>
+          <div data-years className="divide-y divide-[rgba(17,17,17,0.08)]">
+            {ROLES_BY_YEAR.map(({ year, current, roles }) => (
+              <div key={year} className="grid grid-cols-1 gap-4 py-6 md:grid-cols-[150px_1fr] md:gap-6 lg:grid-cols-[220px_1fr]">
+                <h4
+                  className={`text-[17px] font-medium leading-snug tabular-nums md:pt-1.5 ${
+                    current ? 'text-[#047857]' : 'text-[#111111]'
+                  }`}
                 >
-                  <div className="flex items-center gap-3.5 pb-4 mb-4 border-b border-[rgba(17,17,17,0.06)]">
-                    <div
-                      onContextMenu={(e) => e.preventDefault()}
-                      className="relative w-11 h-11 rounded-[10px] bg-[#FAFAFA] border border-[rgba(17,17,17,0.08)] shrink-0 flex items-center justify-center overflow-hidden select-none"
-                    >
-                      {'fallbackLabel' in org && org.fallbackLabel && (
-                        <span className="font-mono text-xs font-medium text-[#047857]">
-                          {org.fallbackLabel}
-                        </span>
-                      )}
-                      <img
-                        src={org.logo}
-                        alt={org.org}
-                        draggable={false}
-                        className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.16]"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-[14px] font-medium text-[#111111] leading-snug">
-                        {org.org}
-                      </h4>
-                      <p className="font-mono text-[11px] text-[#737373]">{org.chapter}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {org.roles.map((role) => (
-                      <div key={`${role.title}-${role.date}`} className="flex flex-col gap-0.5">
-                        <span
-                          className={`text-[13px] font-medium leading-snug ${
-                            role.active ? 'text-[#047857]' : 'text-[#111111]'
-                          }`}
-                        >
-                          {role.title}
-                        </span>
-                        <span className="font-mono text-[11px] text-[#737373] tabular-nums">
-                          {role.date}
-                        </span>
+                  {year}
+                </h4>
+                <ul className="space-y-4 md:space-y-3">
+                  {roles.map(({ org, title }) => (
+                    <li key={org} className="flex items-start gap-4 md:items-center">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-white">
+                        <img
+                          src={`${import.meta.env.BASE_URL}${ORGS[org].logo}`}
+                          alt=""
+                          draggable={false}
+                          onContextMenu={(e) => e.preventDefault()}
+                          className="h-full w-full scale-[1.16] select-none object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </span>
+                      <div className="min-w-0 flex-1 md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:gap-6">
+                        <p className="text-[15px] font-medium leading-snug text-[#111111]">{title}</p>
+                        <p className="mt-0.5 text-[14px] leading-snug text-[#666666] md:mt-0">
+                          {ORGS[org].name}
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </Reveal>
       </div>

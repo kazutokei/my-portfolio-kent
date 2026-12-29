@@ -5,9 +5,9 @@ import { EASE_EDITORIAL } from './EditorialPrimitives';
 
 const NAV_LINKS = [
   { label: 'Work', href: '#work', id: 'work' },
+  { label: 'Stack', href: '#stack', id: 'stack' },
   { label: 'Experience', href: '#experience', id: 'experience' },
   { label: 'About', href: '#about', id: 'about' },
-  { label: 'Stack', href: '#stack', id: 'stack' },
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
@@ -19,6 +19,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [heroActionsGone, setHeroActionsGone] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,8 +30,19 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // The hero has its own resume button, so the menu's waits until that one is out of view
   useEffect(() => {
-    const sectionIds = ['home', 'work', 'experience', 'about', 'stack', 'contact'];
+    const actions = document.querySelector('[data-hero-actions]');
+    if (!actions) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setHeroActionsGone(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    );
+    observer.observe(actions);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = ['home', 'work', 'stack', 'experience', 'about', 'contact'];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -61,8 +73,10 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
     }
   };
 
+  const showResume = isScrolled && heroActionsGone;
+
   return (
-    <header className="fixed top-0 inset-x-0 z-50 pointer-events-none px-4 sm:px-6">
+    <header data-nav className="fixed top-0 inset-x-0 z-50 pointer-events-none px-4 sm:px-6">
       <div
         className={`mx-auto w-full transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isScrolled ? 'pt-4' : 'pt-5'
@@ -72,10 +86,10 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
           aria-label="Primary"
           initial={false}
           animate={{
-            maxWidth: isScrolled ? 760 : 1152,
+            maxWidth: isScrolled ? 760 : 1154,
             borderRadius: isScrolled ? 9999 : 14,
-            paddingLeft: isScrolled ? 12 : 4,
-            paddingRight: isScrolled ? 10 : 4,
+            paddingLeft: isScrolled ? 12 : 0,
+            paddingRight: isScrolled ? 10 : 0,
             paddingTop: isScrolled ? 6 : 4,
             paddingBottom: isScrolled ? 6 : 4,
             backgroundColor: isScrolled
@@ -97,9 +111,12 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
           <a
             href="#home"
             onClick={(e) => handleLinkClick(e, '#home')}
-            className="flex items-center gap-2.5 text-[15px] font-medium text-[#111111] tracking-[-0.01em] transition-colors hover:text-[#047857] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] rounded-md pl-1"
+            className={`flex items-center gap-2.5 text-[15px] font-medium text-[#111111] tracking-[-0.01em] transition-colors hover:text-[#047857] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] rounded-md ${
+              isScrolled ? '' : 'max-sm:ml-[7px]'
+            }`}
           >
             <img
+              data-nav-logo
               src={`${import.meta.env.BASE_URL}kc-logo.svg`}
               alt=""
               aria-hidden="true"
@@ -108,8 +125,13 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
             <span className="whitespace-nowrap">Kent Chavo</span>
           </a>
 
-          {/* Desktop nav links */}
-          <div className="hidden md:flex items-center gap-1">
+          {/* Desktop nav links. At the top, the last word ends where the page does. */}
+          <motion.div
+            initial={false}
+            animate={{ marginRight: isScrolled ? 0 : -18 }}
+            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+            className="hidden md:flex items-center gap-1"
+          >
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -132,46 +154,28 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
                 </a>
               );
             })}
-          </div>
-
-          {/* Right action */}
-          <div className="hidden md:flex items-center">
             <motion.div
               initial={false}
               animate={{
-                width: isScrolled ? 0 : 'auto',
-                opacity: isScrolled ? 0 : 1,
-                marginRight: isScrolled ? 0 : 12,
+                width: showResume ? 'auto' : 0,
+                opacity: showResume ? 1 : 0,
+                marginLeft: showResume ? 10 : 0,
               }}
               transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
               className="overflow-hidden"
+              inert={!showResume}
             >
               <a
                 href={`${import.meta.env.BASE_URL}Kent-Chavo_Resume.pdf`}
                 target="_blank"
                 rel="noopener noreferrer"
-                tabIndex={isScrolled ? -1 : 0}
-                className="inline-flex items-center gap-1 text-[14px] font-medium text-[#525252] hover:text-[#111111] transition-colors duration-150 px-2 py-1.5 rounded-md whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+                className="inline-flex h-[34px] items-center gap-1 rounded-full bg-[#047857] px-4 text-[14px] font-medium text-white whitespace-nowrap hover:bg-[#065F46] active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
               >
                 Resume
                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.5]" />
               </a>
             </motion.div>
-
-            <motion.a
-              href="#contact"
-              onClick={(e) => handleLinkClick(e, '#contact')}
-              initial={false}
-              animate={{
-                borderRadius: isScrolled ? 9999 : 8,
-                height: isScrolled ? 34 : 36,
-              }}
-              transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-              className="inline-flex items-center justify-center px-4 text-[14px] font-medium bg-[#047857] text-white hover:bg-[#065F46] active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
-            >
-              Get in touch
-            </motion.a>
-          </div>
+          </motion.div>
 
           {/* Mobile menu button */}
           <button
@@ -227,13 +231,6 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
                 >
                   <span>View resume</span>
                   <ArrowUpRight className="w-4 h-4 stroke-[1.5]" />
-                </a>
-                <a
-                  href="#contact"
-                  onClick={(e) => handleLinkClick(e, '#contact')}
-                  className="mt-1 flex items-center justify-center h-10 rounded-[8px] bg-[#047857] text-white text-[14px] font-medium hover:bg-[#065F46] transition-colors duration-150"
-                >
-                  Get in touch
                 </a>
               </div>
             </motion.div>

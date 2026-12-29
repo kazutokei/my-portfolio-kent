@@ -30,31 +30,23 @@ export const Reveal: React.FC<RevealProps> = ({
 };
 
 interface SectionHeaderProps {
-  index: string;
   title: string;
-  subtitle?: string;
   rightSlot?: React.ReactNode;
+  /** Leaves out the space below, for content that starts at the line. */
+  flush?: boolean;
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
-  index,
   title,
-  subtitle,
   rightSlot,
+  flush = false,
 }) => {
   return (
-    <div className="mb-12 md:mb-16">
+    <div className={flush ? '' : 'mb-12 md:mb-16'}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[rgba(17,17,17,0.08)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 font-mono text-xs text-[#047857] tabular-nums">
-            <span>{index}</span>
-            <span className="w-4 h-px bg-[#047857]/40" aria-hidden="true" />
-            {subtitle && <span className="text-[#737373]">{subtitle}</span>}
-          </div>
-          <h2 className="text-3xl md:text-4xl font-medium text-[#111111] tracking-[-0.02em] leading-[1.12]">
-            {title}
-          </h2>
-        </div>
+        <h2 className="text-3xl md:text-4xl font-medium text-[#111111] tracking-[-0.02em] leading-[1.12]">
+          {title}
+        </h2>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>
     </div>

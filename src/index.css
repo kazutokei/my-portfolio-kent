@@ -1,5 +1,74 @@
 @import "tailwindcss";
+
+/* Wide and tall enough to show every tech stack row at once while scrolling lights them up.
+   Keep in step with PINNED in TechStack.tsx. */
+@custom-variant pinned {
+  @media (min-width: 1200px) and (min-height: 600px) {
+    @slot;
+  }
+  @media (min-width: 768px) and (min-height: 840px) {
+    @slot;
+  }
+}
+/* Short, wide screens: each tech stack row takes a single line so all six still fit. */
+/* Room to keep something on screen while the rest scrolls under it */
+@custom-variant tall (@media (min-height: 560px));
+@custom-variant one-line (@media (min-width: 1200px) and (max-height: 839px));
 @plugin "tailwindcss-animate";
+
+/* The portrait's loop: the cursor comes in, clicks, the photo is selected, then it rests */
+@theme {
+  --animate-select-frame: select-frame 9s linear infinite;
+  --animate-select-cursor: select-cursor 9s linear infinite;
+
+  @keyframes select-frame {
+    0%, 24% { opacity: 0; transform: scale(1.02); }
+    27%, 72% { opacity: 1; transform: none; }
+    77%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes select-cursor {
+    0%, 6% { opacity: 0; transform: translate(56px, 72px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    21% { opacity: 1; transform: none; }
+    23.5% { opacity: 1; transform: scale(0.86); }
+    26%, 62% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0); }
+    72%, 100% { opacity: 0; transform: translate(56px, 72px); }
+  }
+}
+
+/* The hero's parts rise in one after the other */
+@theme {
+  --animate-hero-in: hero-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+}
+
+/* While the intro plays, the page behind it waits. See setOpening in IntroCurtain.tsx. */
+[data-opening="playing"] .animate-hero-in {
+  opacity: 0;
+  animation: none;
+}
+[data-opening] [data-hero-name] {
+  animation: none;
+}
+[data-opening]:not([data-opening="done"]) :is([data-hero-name], [data-nav-logo]) {
+  opacity: 0;
+}
+[data-opening]:not([data-opening="done"]) [data-loop] {
+  animation: none;
+}
+/* Space for the scrollbar the intro hides */
+body {
+  padding-right: var(--scrollbar, 0px);
+}
+[data-nav] {
+  right: var(--scrollbar, 0px);
+}
+/* The portrait's loop picks up where the intro's cursor stops */
+[data-opening="done"] [data-loop] {
+  animation-delay: -1.9s;
+}
 
 @theme inline {
   --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

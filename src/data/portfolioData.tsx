@@ -1,15 +1,11 @@
-import { 
-  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, Brain, FileText, Kanban, Target, Eye, Clock, MessageCircle, Github, Facebook, Instagram, Award 
+import {
+  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, MessageCircle, Github, Facebook, Instagram, Award
 } from 'lucide-react';
+import type { SceneId } from '../components/scenes/sceneId';
 
 
 export type ProjectType = 'code' | 'graphic' | 'video';
 export type MainCategory = 'projects' | 'certificates' | 'tech_stack';
-
-export interface ProjectMetric {
-  value: string;
-  label: string;
-}
 
 export interface Project {
   id: number | string;
@@ -24,10 +20,15 @@ export interface Project {
   tags: string[];
   link?: string;
   features?: string[];
-  metrics?: ProjectMetric[];
   githubUrl?: string;
   liveUrl?: string;
   liveStatus?: string; 
+  /** Animated branding scene shown in place of the picture */
+  scene?: SceneId;
+  /** Your part in a team project */
+  role?: string;
+  /** Link button shown under the project */
+  action?: { label: string; href: string };
   youtubeId?: string; 
 }
 
@@ -149,32 +150,26 @@ const formatCategory = (filename: string) => {
 
 // --- DATA ARRAYS ---
 
+// Ordered so posters with a similar look (Paugnat fire, blue USG, dark pageant) are spread out
+// in the wall and the grid. Place new posters away from similar ones.
 export const graphicFiles = [
-  "all-saints-day", "all-souls-day", "btd_3-days", "btd_collabs", "btd_d-day",
-  "ovp-25", "ovp_fb-cover-25",
-  "btd_happening-now", "btd_primer", "human-rights-day",
-  "ilead_dp-blast", "ilead_event-primer", "ilead_venue-map", "last-call",
-  "ovp-24", "ovp-change", "paugnat_bball", "paugnat_bench", "paugnat_botb",
-  "paugnat_codm", "paugnat_dota2",
-  "paugnat_drag", "paugnat_eeyan", "paugnat_esports", "paugnat_euhue",
-  "paugnat_kejo-graphix", "paugnat_lourain", "paugnat_ml",
-  "paugnat_mr", "paugnat_mr-and-ms_gold", "paugnat_mr-and-ms_hn", "paugnat_ms",
-  "paugnat_open-mic", "paugnat_panel", "paugnat_pre-teaser",
-  "paugnat_safety", "paugnat_singing",
-  "paugnat_teaser", "paugnat_tekken", "paugnat_top5", "paugnat_top5-2",
-  "paugnat_valo", "rizal-day", "volunteers-open", "will-you-answer",
-  "world-kindness-day",
-  "wow_campus-jam", "wow_campus-tour", "wow_drag",
-  "wow_journey-card",
-  "wow_list-of-events", "wow_merchants-map", "wow_orgs-booth",
-  "wow_pride-and-spirit", "wow_primer", "wow_speaker",
-  "wow_ustp-map", "[HAPPENING NOW] Hello World 2024",
-  "cbl-cs3", "cs3_cover-photo", "cstem-reveal", "cstem-teaser", "elecom-memo",
-  "last-day", "techtalk-happeningnow", "techtalk-speaker", "under-the-cs_primer",
-  "voter-turnout",
-  "ugmad_main-poster", "ugmad_teaser", "ovp-change-branding", "vrkan_what-to-wear",
-  "wow_timeline", "wow_cd", "unyon_cover-photo", "scitc-is-giving", "lycanfest_cd3",
-  "valo_agent-pick", "usapang-safe_cover", "usapang-safe_main-poster", "usapang-safe_cd"
+  "paugnat_botb", "all-saints-day", "paugnat_eeyan", "volunteers-open", "vrkan_what-to-wear",
+  "wow_primer", "paugnat_pre-teaser", "btd_3-days", "usapang-safe_cd", "paugnat_teaser",
+  "ovp-25", "paugnat_safety", "wow_speaker", "paugnat_mr", "ilead_dp-blast", "ilead_venue-map",
+  "techtalk-happeningnow", "btd_d-day", "[HAPPENING NOW] Hello World 2024", "paugnat_esports",
+  "cs3_cover-photo", "paugnat_valo", "human-rights-day", "paugnat_mr-and-ms_gold",
+  "wow_merchants-map", "unyon_cover-photo", "wow_campus-tour", "ugmad_teaser", "btd_primer",
+  "paugnat_bench", "ovp_fb-cover-25", "paugnat_lourain", "world-kindness-day", "paugnat_top5",
+  "wow_drag", "wow_timeline", "ovp-change", "wow_journey-card", "paugnat_euhue", "elecom-memo",
+  "paugnat_ml", "cstem-teaser", "paugnat_panel", "under-the-cs_primer", "paugnat_drag",
+  "wow_campus-jam", "ovp-change-branding", "scitc-is-giving", "paugnat_kejo-graphix", "cbl-cs3",
+  "paugnat_tekken", "rizal-day", "paugnat_mr-and-ms_hn", "wow_orgs-booth", "paugnat_ms",
+  "wow_list-of-events", "usapang-safe_main-poster", "btd_happening-now", "voter-turnout",
+  "paugnat_codm", "last-day", "paugnat_singing", "ovp-24", "ugmad_main-poster", "wow_ustp-map",
+  "wow_cd", "paugnat_top5-2", "all-souls-day", "paugnat_open-mic", "cstem-reveal",
+  "paugnat_dota2", "usapang-safe_cover", "btd_collabs", "wow_pride-and-spirit",
+  "techtalk-speaker", "ilead_event-primer", "lycanfest_cd3", "last-call", "paugnat_bball",
+  "will-you-answer", "valo_agent-pick",
 ];
 
 export const codeAndVideoProjects: Project[] = [
@@ -185,13 +180,9 @@ export const codeAndVideoProjects: Project[] = [
     title: 'Sift: Local File Triage & Cleanup',
     description: 'A fast, local-first Windows desktop app for sorting messy folders. Preview files, detect exact duplicates, run smart rules, and rapidly triage items one by one with keyboard shortcuts—all completely offline.',
     imageUrl: '/sift_thumbnail.webp',
+    scene: 'sift',
     wideBanner: true,
     tags: ['Tauri v2', 'Rust', 'React', 'TypeScript', 'Tailwind CSS', 'Vite'],
-    metrics: [
-      { value: '100%', label: 'Local & offline-first' },
-      { value: '1–9', label: 'Pinned triage hotkeys' },
-      { value: 'Undo', label: 'Session move & rename' },
-    ],
     features: [
       'Quick Sweep views for exact duplicates, large files, old files, and manual smart rules',
       'Rapid Triage queue with live file previews and 1–9 pinned destination folder hotkeys',
@@ -199,21 +190,19 @@ export const codeAndVideoProjects: Project[] = [
     ],
     githubUrl: 'https://github.com/kazutokei/sift.git',
     liveStatus: 'Desktop App · Windows x64',
+    action: { label: 'View on GitHub', href: 'https://github.com/kazutokei/sift' },
   },
   {
     id: 3,
     type: 'code',
     category: 'Web Application · Client System',
     title: 'iREQUEST: Online Credential Request System',
+    role: 'Project manager, frontend and backend',
     description: 'A client project developed for the Office of the University Registrar at USTP CDO. It transitions student credential and document requests from a manual process to a streamlined digital system.',
     imageUrl: '/irequest_thumbnail.webp',
+    scene: 'irequest',
     wideBanner: true,
     tags: ['React', 'Vite', 'Tailwind CSS', 'Django', 'PostgreSQL', 'Vercel', 'Render'],
-    metrics: [
-      { value: '04', label: 'Core workflow modules' },
-      { value: '07', label: 'Full-stack technologies' },
-      { value: 'JWT', label: 'Role-based access' },
-    ],
     features: [
       'Secure JWT Authentication & Role-based Access',
       'End-to-End Document Request & Clearance Workflow',
@@ -222,21 +211,19 @@ export const codeAndVideoProjects: Project[] = [
     ],
     githubUrl: 'https://github.com/pendonj14/iRequest.git',
     liveStatus: 'Client Project · USTP CDO',
+    action: { label: 'View on GitHub', href: 'https://github.com/pendonj14/iRequest' },
   },
   {
     id: 4,
     type: 'code',
     category: 'Desktop Application · Client System',
     title: 'LocatR: Student Record Locator System',
+    role: 'Project manager, frontend and backend',
     description: 'A desktop application requested by the Office of the University Registrar at USTP CDO as a client project to efficiently manage student records, including ID, name, program, and location.',
     imageUrl: '/locatr_thumbnail.webp',
+    scene: 'locatr',
     wideBanner: true,
     tags: ['Python', 'CustomTkinter', 'SQLite', 'QRCode'],
-    metrics: [
-      { value: '10-Digit', label: 'Strict ID validation' },
-      { value: 'QR', label: 'Automated record tags' },
-      { value: 'SQLite', label: 'Local fast indexing' },
-    ],
     features: [
       'Academic Dashboard for quick record navigation',
       'Automated QR Code generation for student records',
@@ -245,6 +232,7 @@ export const codeAndVideoProjects: Project[] = [
     ],
     githubUrl: 'https://github.com/wency01x/StudentRecordLocatorSystem.git',
     liveStatus: 'Desktop Client · USTP CDO',
+    action: { label: 'View on GitHub', href: 'https://github.com/wency01x/StudentRecordLocatorSystem' },
   },
   {
     id: 5,
@@ -253,13 +241,9 @@ export const codeAndVideoProjects: Project[] = [
     title: 'Name Draw: Gift Exchange Platform',
     description: 'A real-time web app for drawing names at any occasion—from Secret Santa and Eid to New Year’s Eve and office parties. Guests join with a 6-letter room code or invite link, pick gifts asynchronously or in live turns, and share secret wishlists without needing an account.',
     imageUrl: '/name-draw_thumbnail.webp',
+    scene: 'namedraw',
     wideBanner: true,
     tags: ['React', 'JavaScript', 'CSS3', 'Supabase', 'Vercel'],
-    metrics: [
-      { value: '06', label: 'Occasion themes' },
-      { value: '02', label: 'Async & live turn modes' },
-      { value: 'Live', label: 'No-signup realtime rooms' },
-    ],
     features: [
       'Dynamic occasion themes (Christmas, Eid, New Year, Valentine’s, or custom) with instant room codes',
       'Flexible Pick Anytime (async) and Live Turns modes powered by Supabase Realtime',
@@ -267,6 +251,7 @@ export const codeAndVideoProjects: Project[] = [
     ],
     githubUrl: 'https://github.com/kazutokei/name-draw.git',
     liveUrl: 'https://name-draw-app.vercel.app',
+    action: { label: 'Visit site', href: 'https://name-draw-app.vercel.app/' },
     liveStatus: 'Live',
   },
   {
@@ -274,15 +259,12 @@ export const codeAndVideoProjects: Project[] = [
     type: 'code',
     category: 'Web Application · Live',
     title: 'AListō: To-Do List App',
+    role: "Project manager on the original. I later redesigned the interface, simplified the login, and tightened the backend's security.",
     description: 'A lightweight, responsive personal task manager built for students and young professionals to capture daily tasks, set deadlines and priorities, and organize projects across List and Board layouts on desktop and mobile.',
     imageUrl: '/alisto_thumbnail.webp',
+    scene: 'alisto',
     wideBanner: true,
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'Django', 'PostgreSQL', 'Render'],
-    metrics: [
-      { value: '05', label: 'Smart task views' },
-      { value: 'JWT', label: 'Username-only auth' },
-      { value: 'Live', label: 'Deployed on Render' },
-    ],
     features: [
       'Smart views (All Tasks, Today, Upcoming & Overdue, Important, Completed) with keyboard shortcuts',
       'Color-coded custom projects with List & Board layouts and built-in starter templates',
@@ -290,6 +272,7 @@ export const codeAndVideoProjects: Project[] = [
     ],
     githubUrl: 'https://github.com/B1ns0y/Alisto-main.git',
     liveUrl: 'https://alisto-todolist.onrender.com',
+    action: { label: 'Visit site', href: 'https://alisto-todolist.onrender.com/' },
     liveStatus: 'Live',
   },
   {
@@ -347,14 +330,14 @@ export const certificatesData: Certificate[] = [
     id: 1,
     title: 'Programming for Intermediate Users Using Python',
     issuer: 'Department of Information and Communications Technology',
-    date: 'July 18, 2024',
+    date: 'July 2024',
     imageUrl: '/cert_python-intermediate.webp',
   },
   {
     id: 2,
     title: 'SQL (Basic)',
     issuer: 'HackerRank',
-    date: '02 Apr, 2026',
+    date: 'April 2026',
     imageUrl: '/sql_basic-certificate.webp',
   }
 ];
@@ -365,7 +348,7 @@ export interface TechStackItem {
   name: string;
   iconUrl?: string;
   LucideIcon?: React.ComponentType<{ className?: string }>;
-  level?: SkillLevel;
+  level: SkillLevel;
 }
 
 export interface TechStackCategory {
@@ -468,19 +451,6 @@ export const techStackData: TechStackCategory[] = [
       { name: 'ChatGPT', iconUrl: 'https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/openai.svg', level: 'primary' },
       { name: 'Gemini', iconUrl: '/gemini.svg', level: 'primary' },
       { name: 'Claude', iconUrl: '/claude.svg', level: 'primary' }
-    ]
-  },
-  {
-    title: 'Soft Skills',
-    description: 'Core competencies for effective collaboration, planning, and execution.',
-    icon: Brain,
-    items: [
-      { name: 'Document and Research Writing', LucideIcon: FileText },
-      { name: 'Project Management', LucideIcon: Kanban },
-      { name: 'Strategic Planning', LucideIcon: Target },
-      { name: 'Attention to Detail', LucideIcon: Eye },
-      { name: 'Time Management', LucideIcon: Clock },
-      { name: 'Effective Communication', LucideIcon: MessageCircle }
     ]
   }
 ];

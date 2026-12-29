@@ -67,14 +67,33 @@ function App() {
 
   const handleNavigate = useCallback((href: string) => {
     if (!href.startsWith('#')) return;
-    const target = document.querySelector(href) as HTMLElement | null;
-    if (!target) return;
+    const go = (target: HTMLElement) => {
+      // Jobs stop just under the timeline that stays above them
+      const strip = href.startsWith('#job-') ? target.parentElement?.firstElementChild : null;
+      const stuck = strip && getComputedStyle(strip).position === 'sticky';
+      const offset = stuck ? -strip.clientHeight : -24;
+      if (lenisRef.current) {
+        // The page may have just changed height, which Lenis notices only later
+        lenisRef.current.resize();
+        lenisRef.current.scrollTo(target, { offset });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
 
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -24 });
-    } else {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+    const target = document.querySelector<HTMLElement>(href);
+    if (target) return go(target);
+    if (!href.startsWith('#project-')) return;
+
+    // The project is on the Software tab, which has to open first
+    window.dispatchEvent(new Event('show-software'));
+    const deadline = performance.now() + 1500;
+    const wait = () => {
+      const project = document.querySelector<HTMLElement>(href);
+      if (project) requestAnimationFrame(() => go(project));
+      else if (performance.now() < deadline) requestAnimationFrame(wait);
+    };
+    wait();
   }, []);
 
   return (
@@ -84,11 +103,11 @@ function App() {
         <Navbar onNavigate={handleNavigate} />
         <main>
           <Hero onNavigate={handleNavigate} />
-          <Craft />
           <Projects />
-          <Experience />
-          <About />
+          <Craft onNavigate={handleNavigate} />
           <TechStack />
+          <Experience onNavigate={handleNavigate} />
+          <About />
         </main>
         <Contact onNavigate={handleNavigate} />
       </div>

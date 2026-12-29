@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
-import { Play, X, Check, ArrowUpRight } from 'lucide-react';
+import { Play, X, Check, ArrowUpRight, ArrowUp, LayoutGrid, Waves } from 'lucide-react';
 import { projectsData } from '../data/portfolioData';
 import type { Project } from '../data/portfolioData';
 import {
@@ -9,6 +9,7 @@ import {
   Reveal,
   SectionHeader,
 } from '../components/EditorialPrimitives';
+import ProjectScene from '../components/scenes/ProjectScene';
 import DriftWall from '../components/bits/DriftWall';
 import type { DriftWallItem } from '../components/bits/DriftWall';
 import { lockPageScroll } from '../lib/scrollLock';
@@ -52,7 +53,6 @@ const SoftwareChapter: React.FC<SoftwareChapterProps> = ({ project, index }) => 
   });
 
   const frameY = useTransform(scrollYProgress, [0, 1], [20, -20]);
-  const indexLabel = String(index + 1).padStart(2, '0');
   const isReversed = index % 2 === 1;
 
   const isWideBanner =
@@ -61,6 +61,7 @@ const SoftwareChapter: React.FC<SoftwareChapterProps> = ({ project, index }) => 
   return (
     <article
       ref={rowRef}
+      id={project.scene && `project-${project.scene}`}
       className="relative py-14 md:py-20 first:pt-2 border-b border-[rgba(17,17,17,0.08)] last:border-b-0"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -70,92 +71,89 @@ const SoftwareChapter: React.FC<SoftwareChapterProps> = ({ project, index }) => 
           className={`lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}
         >
           <CornerFrame className="bg-white border border-[rgba(17,17,17,0.08)] p-3 sm:p-4 shadow-[0_12px_32px_rgba(0,0,0,0.04)]">
-            <div
-              className={`w-full overflow-hidden rounded-[8px] ${
-                isWideBanner ? 'aspect-[25/10] bg-white' : 'aspect-[16/10] bg-[#F4F4F5]'
-              }`}
-            >
-              <OptimizedImage
-                src={project.imageUrl}
-                alt={project.title}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                className={`w-full h-full ${isWideBanner ? 'object-contain' : 'object-cover'}`}
-              />
-            </div>
+            {project.scene ? (
+              <ProjectScene id={project.scene} />
+            ) : (
+              <div
+                className={`w-full overflow-hidden rounded-[8px] ${
+                  isWideBanner ? 'aspect-[25/10] bg-white' : 'aspect-[16/10] bg-[#F4F4F5]'
+                }`}
+              >
+                <OptimizedImage
+                  src={project.imageUrl}
+                  alt={project.title}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  className={`w-full h-full ${isWideBanner ? 'object-contain' : 'object-cover'}`}
+                />
+              </div>
+            )}
           </CornerFrame>
         </motion.div>
 
-        {/* Scrollable Editorial Details + Metrics (No action buttons) */}
-        <Reveal
-          delay={0.05}
-          className={`lg:col-span-5 flex flex-col gap-6 ${
-            isReversed ? 'lg:order-1' : 'lg:order-2'
-          }`}
+        {/* Project details */}
+        <div
+          className={`lg:col-span-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-2xl sm:text-3xl font-medium text-[#047857] tabular-nums tracking-[-0.03em]">
-                {indexLabel}
-              </span>
-              <span className="w-6 h-px bg-[rgba(17,17,17,0.16)]" aria-hidden="true" />
-              <span className="font-mono text-xs text-[#737373]">
-                {project.category || project.liveStatus || 'Software'}
-              </span>
+          <Reveal delay={0.05} className="flex flex-col gap-6">
+            <span className="font-mono text-xs text-[#737373]">
+              {project.category || project.liveStatus || 'Software'}
+            </span>
+
+            <div className="space-y-3">
+              <h3 className="text-2xl sm:text-[28px] font-medium text-[#111111] tracking-[-0.02em] leading-[1.18]">
+                {project.title}
+              </h3>
+              {project.role && (
+                <p className="text-[14px] text-[#111111] leading-snug">
+                  <span className="font-medium text-[#047857]">Team project</span> · {project.role}
+                </p>
+              )}
+              <p className="text-[15px] text-[#525252] leading-[1.65]">
+                {project.description}
+              </p>
             </div>
-          </div>
 
-          <div className="space-y-3">
-            <h3 className="text-2xl sm:text-[28px] font-medium text-[#111111] tracking-[-0.02em] leading-[1.18]">
-              {project.title}
-            </h3>
-            <p className="text-[15px] text-[#525252] leading-[1.65]">
-              {project.description}
-            </p>
-          </div>
+            {/* Key Highlights */}
+            {project.features && project.features.length > 0 && (
+              <ul className="space-y-2">
+                {project.features.slice(0, 3).map((feature, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 text-[13.5px] text-[#525252] leading-snug"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[2] text-[#047857] shrink-0 mt-0.5" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          {/* Project Metrics Strip */}
-          {project.metrics && project.metrics.length > 0 && (
-            <div className="grid grid-cols-3 border-y border-[rgba(17,17,17,0.08)] divide-x divide-[rgba(17,17,17,0.08)] py-4">
-              {project.metrics.map((metric) => (
-                <div key={metric.label} className="px-3 first:pl-0 last:pr-0">
-                  <p className="font-mono text-lg sm:text-xl font-medium text-[#111111] tabular-nums tracking-[-0.02em]">
-                    {metric.value}
-                  </p>
-                  <p className="text-[11px] sm:text-[12px] text-[#737373] leading-snug mt-0.5">
-                    {metric.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Key Highlights */}
-          {project.features && project.features.length > 0 && (
-            <ul className="space-y-2">
-              {project.features.slice(0, 3).map((feature, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2.5 text-[13.5px] text-[#525252] leading-snug"
+            {/* Quiet tech tags */}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {project.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="font-mono text-[11px] px-2.5 py-1 rounded-[6px] bg-white border border-[rgba(17,17,17,0.08)] text-[#525252]"
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[2] text-[#047857] shrink-0 mt-0.5" />
-                  <span>{feature}</span>
-                </li>
+                  {tag}
+                </span>
               ))}
-            </ul>
-          )}
+            </div>
 
-          {/* Quiet tech tags */}
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="font-mono text-[11px] px-2.5 py-1 rounded-[6px] bg-white border border-[rgba(17,17,17,0.08)] text-[#525252]"
+            {project.action && (
+              <a
+                href={project.action.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group self-start inline-flex items-center gap-2 h-11 px-5 rounded-[8px] bg-[#047857] text-[14px] font-medium text-white hover:bg-[#065F46] active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
               >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </Reveal>
+                {project.action.label}
+                <span className="sr-only">: {project.title}</span>
+                <ArrowUpRight className="w-4 h-4 stroke-[1.5] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            )}
+          </Reveal>
+        </div>
       </div>
     </article>
   );
@@ -190,7 +188,16 @@ const getDriftPreset = (width: number): DriftPreset => {
 
 const Projects: React.FC = () => {
   const [activeTab, setActiveTab] = useState<WorkTab>('software');
+
+  // A link to a software project was followed from elsewhere on the page
+  useEffect(() => {
+    const showSoftware = () => setActiveTab('software');
+    window.addEventListener('show-software', showSoftware);
+    return () => window.removeEventListener('show-software', showSoftware);
+  }, []);
   const [selectedGraphic, setSelectedGraphic] = useState<Project | null>(null);
+  const [showAllGraphics, setShowAllGraphics] = useState(false);
+  const graphicsToggleRef = useRef<HTMLButtonElement>(null);
   const [activeVideo, setActiveVideo] = useState<{
     youtubeId: string;
     title: string;
@@ -256,10 +263,19 @@ const Projects: React.FC = () => {
     };
   }, [selectedGraphic, activeVideo]);
 
-  const tabs: { id: WorkTab; label: string; count: string }[] = [
-    { id: 'software', label: 'Software', count: String(codeProjects.length).padStart(2, '0') },
-    { id: 'graphics', label: 'Graphic design', count: '100+' },
-    { id: 'video', label: 'Video', count: String(videoProjects.length).padStart(2, '0') },
+  // Closing from the bottom of the grid returns to its start, not to a random spot further down
+  const closeGridFromBottom = () => {
+    setShowAllGraphics(false);
+    requestAnimationFrame(() => {
+      graphicsToggleRef.current?.focus({ preventScroll: true });
+      document.getElementById('work')?.scrollIntoView({ block: 'start' });
+    });
+  };
+
+  const tabs: { id: WorkTab; label: string }[] = [
+    { id: 'software', label: 'Software' },
+    { id: 'graphics', label: 'Graphic design' },
+    { id: 'video', label: 'Video' },
   ];
 
   return (
@@ -268,9 +284,7 @@ const Projects: React.FC = () => {
         <div className="max-w-6xl mx-auto">
           <Reveal>
             <SectionHeader
-              index="01"
-              subtitle="Selected work"
-              title="Projects & creative archive"
+              title="Selected projects & creative archive"
               rightSlot={
                 <div
                   role="tablist"
@@ -286,20 +300,13 @@ const Projects: React.FC = () => {
                         aria-selected={active}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`relative px-3.5 py-1.5 rounded-[7px] text-[13px] font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] ${
+                        className={`relative px-3.5 py-1.5 rounded-[7px] text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] ${
                           active
                             ? 'bg-white text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
                             : 'text-[#525252] hover:text-[#111111]'
                         }`}
                       >
-                        <span>{tab.label}</span>
-                        <span
-                          className={`font-mono text-[11px] tabular-nums ${
-                            active ? 'text-[#047857]' : 'text-[#737373]'
-                          }`}
-                        >
-                          {tab.count}
-                        </span>
+                        {tab.label}
                       </button>
                     );
                   })}
@@ -332,45 +339,101 @@ const Projects: React.FC = () => {
                 transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
                 className="space-y-6"
               >
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-10">
                   <p className="text-[15px] text-[#525252] max-w-2xl">
                     Selected publicity materials, event primers, and organizational branding produced for USTP CDO student organizations and campus campaigns.
                   </p>
-                  <p className="font-mono text-[11px] text-[#737373] shrink-0">
-                    <span className="sm:hidden">Tap any work to inspect</span>
-                    <span className="hidden sm:inline">Hover to lift · Click to inspect</span>
-                  </p>
+                  <button
+                    ref={graphicsToggleRef}
+                    type="button"
+                    aria-expanded={showAllGraphics}
+                    onClick={() => setShowAllGraphics((shown) => !shown)}
+                    className="self-start sm:self-auto shrink-0 inline-flex items-center gap-2 h-11 px-4 rounded-[8px] bg-white border border-[rgba(17,17,17,0.12)] text-[14px] font-medium text-[#111111] hover:bg-[#F4F4F5] active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+                  >
+                    {showAllGraphics ? (
+                      <Waves className="w-4 h-4 stroke-[1.5] text-[#047857]" />
+                    ) : (
+                      <LayoutGrid className="w-4 h-4 stroke-[1.5] text-[#047857]" />
+                    )}
+                    {showAllGraphics ? 'Back to the wall' : 'View selected works'}
+                  </button>
                 </div>
 
-                <CornerFrame className="bg-[#FAFAFA] bg-architectural-grid border border-[rgba(17,17,17,0.08)] shadow-[0_12px_36px_rgba(0,0,0,0.04)]">
-                  <div className="relative h-[430px] sm:h-[540px] lg:h-[640px] w-full overflow-hidden">
-                    <DriftWall
-                      items={driftWallItems}
-                      columns={driftPreset.columns}
-                      tileWidth={driftPreset.tileSize}
-                      tileHeight={driftPreset.tileSize}
-                      gap={driftPreset.gap}
-                      radius={driftPreset.radius}
-                      tilt={driftPreset.tilt}
-                      turn={driftPreset.turn}
-                      perspective={1200}
-                      depth={driftPreset.depth}
-                      speed={driftPreset.speed}
-                      variance={0.38}
-                      parallax={0.5}
-                      lift={54}
-                      fade={driftPreset.fade}
-                      dim={0.88}
-                      overlayColor="#FAFAFA"
-                      onSelect={(tile) => {
-                        if (tile.id !== undefined) {
-                          const found = graphicById.get(tile.id);
-                          if (found) setSelectedGraphic(found);
-                        }
-                      }}
-                    />
-                  </div>
-                </CornerFrame>
+                {showAllGraphics ? (
+                  <>
+                    <ul className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-x-4 sm:gap-y-6">
+                      {graphicProjects.map((graphic) => (
+                        <li key={graphic.id}>
+                          <button
+                            type="button"
+                            aria-label={`View ${graphic.title}`}
+                            onClick={() => setSelectedGraphic(graphic)}
+                            className="group block w-full text-left cursor-pointer rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+                          >
+                            <span className="block aspect-square overflow-hidden rounded-[10px] bg-[#F4F4F5] border border-[rgba(17,17,17,0.08)] transition-colors duration-150 group-hover:border-[#047857]/60">
+                              <img
+                                src={resolveUrl(graphic.thumbnailUrl || graphic.imageUrl)}
+                                alt=""
+                                width={400}
+                                height={400}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                              />
+                            </span>
+                            <span className="hidden sm:block mt-2 text-[13px] leading-snug text-[#525252] group-hover:text-[#111111]">
+                              {graphic.title}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={closeGridFromBottom}
+                      className="mx-auto flex items-center gap-2 h-11 px-4 rounded-[8px] text-[14px] font-medium text-[#047857] hover:bg-[#ECFDF5] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+                    >
+                      Back to the wall
+                      <ArrowUp className="w-4 h-4 stroke-[1.5]" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="overflow-hidden rounded-[12px] bg-[#FAFAFA] bg-architectural-grid border border-[rgba(17,17,17,0.08)] shadow-[0_12px_36px_rgba(0,0,0,0.04)]">
+                      <div className="relative h-[430px] sm:h-[540px] lg:h-[640px] w-full overflow-hidden">
+                        <DriftWall
+                          items={driftWallItems}
+                          columns={driftPreset.columns}
+                          tileWidth={driftPreset.tileSize}
+                          tileHeight={driftPreset.tileSize}
+                          gap={driftPreset.gap}
+                          radius={driftPreset.radius}
+                          tilt={driftPreset.tilt}
+                          turn={driftPreset.turn}
+                          perspective={1200}
+                          depth={driftPreset.depth}
+                          speed={driftPreset.speed}
+                          variance={0.38}
+                          parallax={0.5}
+                          lift={54}
+                          fade={driftPreset.fade}
+                          dim={0.88}
+                          overlayColor="#FAFAFA"
+                          onSelect={(tile) => {
+                            if (tile.id !== undefined) {
+                              const found = graphicById.get(tile.id);
+                              if (found) setSelectedGraphic(found);
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-center font-mono text-[11px] text-[#737373]">
+                      <span className="sm:hidden">Tap any work to inspect</span>
+                      <span className="hidden sm:inline">Hover to lift · Click to inspect</span>
+                    </p>
+                  </>
+                )}
               </motion.div>
             )}
 
@@ -383,7 +446,7 @@ const Projects: React.FC = () => {
                 transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
                 className="grid grid-cols-1 md:grid-cols-2 gap-6"
               >
-                {videoProjects.map((project, idx) => (
+                {videoProjects.map((project) => (
                   <article
                     key={project.id}
                     className="group bg-white border border-[rgba(17,17,17,0.08)] rounded-[16px] p-4 flex flex-col justify-between transition-colors duration-150 hover:border-[rgba(17,17,17,0.18)]"
@@ -415,7 +478,7 @@ const Projects: React.FC = () => {
                       </button>
 
                       <span className="font-mono text-xs text-[#737373] tabular-nums block mb-2 px-1">
-                        {String(idx + 1).padStart(2, '0')} / {project.vertical ? 'Reel' : 'Video'}
+                        {project.vertical ? 'Reel' : 'Video'}
                       </span>
                       <h3 className="text-lg font-medium text-[#111111] leading-snug mb-2 px-1">
                         {project.title}
