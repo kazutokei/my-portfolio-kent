@@ -28,9 +28,10 @@ const cameBack = () => {
 
 /**
  * Tells the page behind which of its parts to hold back (see index.css):
- * "playing" all of them, "landing" only what the intro still carries, "done" none.
+ * "covered" none, as the intro still hides the whole page, "playing" all of them,
+ * "landing" only what the intro still carries, "done" none.
  */
-const setOpening = (state: 'playing' | 'landing' | 'done' | null) => {
+const setOpening = (state: 'covered' | 'playing' | 'landing' | 'done' | null) => {
   const { dataset } = document.documentElement;
   if (state === null) delete dataset.opening;
   else if (dataset.opening !== state) dataset.opening = state;
@@ -38,6 +39,7 @@ const setOpening = (state: 'playing' | 'landing' | 'done' | null) => {
 
 const IntroCurtain: React.FC = () => {
   const [stage, setStage] = useState<'playing' | 'skipping' | 'done'>(() =>
+    typeof window === 'undefined' ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     (frozenAt() === null && cameBack())
       ? 'done'
@@ -71,8 +73,10 @@ const IntroCurtain: React.FC = () => {
   useLayoutEffect(() => {
     if (stage === 'playing') {
       forgetStage();
-      setOpening('playing');
+      setOpening('covered');
     }
+    // The cover from index.html has done its job once the intro is here
+    document.documentElement.classList.remove('intro-cover');
     if (stage === 'skipping') setOpening(null);
     if (stage === 'done' && document.documentElement.dataset.opening) setOpening('done');
   }, [stage]);
@@ -82,7 +86,7 @@ const IntroCurtain: React.FC = () => {
     if (stage !== 'playing') return;
 
     const onTime = (t: number) => {
-      setOpening(t < AT.page ? 'playing' : 'landing');
+      setOpening(t < AT.fly ? 'covered' : t < AT.page ? 'playing' : 'landing');
       if (skipRef.current) skipRef.current.style.color = t < AT.fly + 0.12 ? '#FFFFFF' : '#064E3B';
     };
     const unsubscribe = clock.on('change', onTime);

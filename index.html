@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#047857" />
     <meta name="google-site-verification" content="vlnUXwwJ8O3NBDoZRyLDueXrJr0rmSLzMQvcWVW9C_Q" />
-    <meta name="description" content="Kent John Chavo — Aspiring Full-Stack Developer and Computer Science student specializing in web development, graphic design, and AI-driven solutions." />
+    <meta name="description" content="Kent John Chavo is a Computer Science student in Cagayan de Oro who builds software and designs how it looks. See projects, experience and design work." />
     <link rel="canonical" href="https://kentchavo.is-a.dev/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kentchavo.is-a.dev/" />
     <meta property="og:site_name" content="Kent John Chavo" />
-    <meta property="og:title" content="Kent John Chavo — Developer × Creative" />
-    <meta property="og:description" content="Aspiring Full-Stack Developer and Computer Science student specializing in web development, graphic design, and AI-driven solutions." />
+    <meta property="og:title" content="Kent John Chavo | Software Developer &amp; Designer" />
+    <meta property="og:description" content="Kent John Chavo is a Computer Science student in Cagayan de Oro who builds software and designs how it looks. See projects, experience and design work." />
     <meta property="og:image" content="https://kentchavo.is-a.dev/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -23,8 +23,8 @@
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://kentchavo.is-a.dev/" />
-    <meta name="twitter:title" content="Kent John Chavo — Developer × Creative" />
-    <meta name="twitter:description" content="Aspiring Full-Stack Developer and Computer Science student specializing in web development, graphic design, and AI-driven solutions." />
+    <meta name="twitter:title" content="Kent John Chavo | Software Developer &amp; Designer" />
+    <meta name="twitter:description" content="Kent John Chavo is a Computer Science student in Cagayan de Oro who builds software and designs how it looks. See projects, experience and design work." />
     <meta name="twitter:image" content="https://kentchavo.is-a.dev/og-image.png" />
     <meta name="twitter:image:alt" content="Kent John Chavo — Developer × Creative" />
 
@@ -34,15 +34,16 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Kent John Chavo",
+        "alternateName": "Kent Chavo",
         "url": "https://kentchavo.is-a.dev/",
         "image": "https://kentchavo.is-a.dev/me.webp",
-        "jobTitle": "Full-Stack Developer & Computer Science Student",
+        "jobTitle": "Software Developer & Computer Science Student",
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Cagayan de Oro",
           "addressCountry": "PH"
         },
-        "alumniOf": {
+        "affiliation": {
           "@type": "CollegeOrUniversity",
           "name": "University of Science and Technology of Southern Philippines"
         },
@@ -70,7 +71,7 @@
     </script>
 
     <link rel="icon" type="image/svg+xml" href="/kc-logo.svg" />
-    <link rel="preload" as="image" href="/me.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/me.webp" imagesrcset="/me-800.webp 800w, /me.webp 1100w" imagesizes="(min-width: 640px) 1100px, 260px" type="image/webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -78,17 +79,37 @@
       rel="stylesheet"
     />
 
-    <title>Kent John Chavo — Developer × Creative</title>
+    <title>Kent John Chavo | Software Developer &amp; Designer</title>
+    <script>
+      // The page's content is already in this file. Whoever is about to see the intro gets a
+      // plain cover until it starts; everyone else sees the page at once, without its entrance.
+      (function () {
+        var root = document.documentElement;
+        var nav = performance.getEntriesByType('navigation')[0];
+        var skips = matchMedia('(prefers-reduced-motion: reduce)').matches || (nav && nav.type === 'back_forward');
+        root.classList.add(skips ? 'no-entrance' : 'intro-cover');
+        // Never leave the cover up if the app cannot start
+        var lift = function () { root.classList.remove('intro-cover'); };
+        addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') lift(); }, true);
+        setTimeout(lift, 15000);
+      })();
+    </script>
+    <style>
+      .intro-cover { background: #022c22; }
+      .intro-cover::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: radial-gradient(110% 110% at 50% 35%, #053b2d, #022c22 60%, #011f18);
+      }
+    </style>
+    <noscript>
+      <style>[style*='opacity:0'] { opacity: 1 !important; transform: none !important; }</style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
-      <main>
-        <h1>Kent John Chavo — Developer × Creative</h1>
-        <p>Computer Science undergraduate in Cagayan de Oro, Philippines bridging full-stack development, visual design, and quality assurance. Projects include Sift, iREQUEST, LocatR, Name Draw, and AListō.</p>
-        <p><a href="https://github.com/kazutokei">GitHub</a> · <a href="/Kent-Chavo_Resume.pdf">Resume (PDF)</a></p>
-      </main>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

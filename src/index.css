@@ -35,6 +35,17 @@
   }
 }
 
+/* Shown until the real fonts arrive: as wide as them, so no text moves when they do */
+@font-face {
+  font-family: "Sans Stand-in";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 104%;
+}
+@font-face {
+  font-family: "Mono Stand-in";
+  src: local("Courier New"), local("Liberation Mono"), local("Roboto Mono"), local("Droid Sans Mono");
+}
+
 /* The hero's parts rise in one after the other */
 @theme {
   --animate-hero-in: hero-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -44,7 +55,15 @@
   }
 }
 
+/* The page was already showing before the app started, so it must not fade in again */
+.no-entrance .animate-hero-in {
+  animation: none;
+}
+
 /* While the intro plays, the page behind it waits. See setOpening in IntroCurtain.tsx. */
+[data-opening="covered"] .animate-hero-in {
+  animation: none;
+}
 [data-opening="playing"] .animate-hero-in {
   opacity: 0;
   animation: none;
@@ -52,7 +71,7 @@
 [data-opening] [data-hero-name] {
   animation: none;
 }
-[data-opening]:not([data-opening="done"]) :is([data-hero-name], [data-nav-logo]) {
+:is([data-opening="playing"], [data-opening="landing"]) :is([data-hero-name], [data-nav-logo]) {
   opacity: 0;
 }
 [data-opening]:not([data-opening="done"]) [data-loop] {
@@ -71,9 +90,9 @@ body {
 }
 
 @theme inline {
-  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Instrument Sans", "Sans Stand-in", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "JetBrains Mono", "Mono Stand-in", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-canvas: #fafafa;
   --color-surface: #ffffff;

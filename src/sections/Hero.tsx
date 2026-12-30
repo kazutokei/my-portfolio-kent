@@ -113,6 +113,9 @@ const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
                 <div className="aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-[#F4F4F5] bg-architectural-grid">
                   <img
                     src={`${import.meta.env.BASE_URL}me.webp`}
+                    srcSet={`${import.meta.env.BASE_URL}me-800.webp 800w, ${import.meta.env.BASE_URL}me.webp 1100w`}
+                    sizes="(min-width: 640px) 1100px, 260px"
+                    fetchPriority="high"
                     alt="Kent John Chavo"
                     className="w-full h-full object-cover object-center scale-[1.55] origin-[50%_54%]"
                   />

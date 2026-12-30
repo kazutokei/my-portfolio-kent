@@ -11,7 +11,9 @@ const COUNT = techStackData.length;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const TechStack: React.FC = () => {
-  const [pinned, setPinned] = useState(() => window.matchMedia(PINNED).matches);
+  const [pinned, setPinned] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(PINNED).matches
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
 
