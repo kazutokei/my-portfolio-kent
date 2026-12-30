@@ -1,5 +1,5 @@
 import {
-  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Feather, Bot, MessageCircle, Github, Facebook, Instagram, Award
+  Code2, MonitorSmartphone, Database, Clapperboard, Wrench, Bot, MessageCircle, Github, Facebook, Instagram, Award
 } from 'lucide-react';
 import type { SceneId } from '../components/scenes/sceneId';
 
@@ -439,7 +439,7 @@ export const techStackData: TechStackCategory[] = [
       { name: 'LaTeX', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/latex/latex-original.svg', level: 'primary' },
       { name: 'Render', iconUrl: 'https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/render.svg', level: 'familiar' },
       { name: 'Tauri', iconUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tauri/tauri-original.svg', level: 'familiar' },
-      { name: 'Tkinter', LucideIcon: Feather, level: 'familiar' },
+      { name: 'Tkinter', iconUrl: '/tkinter.png', level: 'familiar' },
       { name: 'CustomTkinter', iconUrl: '/custom-tkinter.svg', level: 'familiar' }
     ]
   },
