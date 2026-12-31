@@ -87,7 +87,12 @@ const IntroCurtain: React.FC = () => {
 
     const onTime = (t: number) => {
       setOpening(t < AT.fly ? 'covered' : t < AT.page ? 'playing' : 'landing');
-      if (skipRef.current) skipRef.current.style.color = t < AT.fly + 0.12 ? '#FFFFFF' : '#064E3B';
+      if (skipRef.current) {
+        const onLight = t >= AT.fly + 0.12;
+        if (skipRef.current.hasAttribute('data-on-light') !== onLight) {
+          skipRef.current.toggleAttribute('data-on-light', onLight);
+        }
+      }
     };
     const unsubscribe = clock.on('change', onTime);
 
@@ -185,7 +190,7 @@ const IntroCurtain: React.FC = () => {
         ref={skipRef}
         type="button"
         onClick={skip}
-        className="absolute bottom-5 right-5 inline-flex h-11 cursor-pointer items-center rounded-[8px] border border-current/35 px-5 text-[15px] font-medium text-white transition-transform duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:bottom-8 sm:right-8"
+        className="absolute bottom-5 right-5 inline-flex h-11 cursor-pointer items-center rounded-[8px] bg-white px-5 text-[15px] font-medium text-[#064E3B] transition-[background-color,color,transform] duration-150 hover:bg-[#ECFDF5] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-[on-light]:bg-[#064E3B] data-[on-light]:text-white data-[on-light]:hover:bg-[#047857] data-[on-light]:focus-visible:outline-[#064E3B] sm:bottom-8 sm:right-8"
       >
         Skip
       </button>
